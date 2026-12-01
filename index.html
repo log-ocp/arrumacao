@@ -197,7 +197,8 @@ async function entrar(){telaAviso("Carregando…","Buscando o plano e os registr
     OP=op;S.user=op.nome;$("#hdUser").textContent=op.nome;
     if(op.trocar_senha)return telaSenha("primeiro");
     await carregarTudo();nuvem();
-    if(!D.pares.length){if(op.papel==="admin"){toast("Carregue o plano na Gestão");ATUAL="gestao"}else return telaAviso("Plano ainda não carregado","O administrador ainda não carregou o plano de arrumação.")}
+    if(!D.pares.length&&op.papel!=="admin")return telaAviso("Plano ainda não carregado","O administrador ainda não carregou o plano de arrumação.");
+    if(ATUAL==="gestao"||ATUAL==="senha")ATUAL="";
     ev("login",{});rota()}
   catch(e){console.warn(e);telaAviso("Sem conexão com o banco",`Não consegui ler os dados (${esc(e.message||e)}).<br><br><button class="btn" onclick="entrar()">Tentar de novo</button>`)}}
 async function carregarPlano(file){let d;try{d=JSON.parse(await file.text())}catch(e){return toast("Arquivo inválido")}
@@ -217,11 +218,13 @@ async function carregarPlano(file){let d;try{d=JSON.parse(await file.text())}cat
 /* ===================== Lista de tarefas ===================== */
 let filtro={onda:"todas",st:"abertas",q:""};
 function telaLista(){
+  if(!D.pares.length){$("#app").innerHTML=`<div class="card"><b style="font-size:17px">Nenhum plano carregado</b><div class="mu sm" style="margin:4px 0 12px">Carregue o arquivo do plano de arrumação (.json) para as tarefas aparecerem aqui para toda a equipe.</div>${OP&&OP.papel==="admin"?`<label class="btn la" style="display:inline-flex;align-items:center">⬆ Carregar plano (.json)<input id="admPlano2" type="file" accept=".json,application/json" hidden></label>`:'<div class="mu">Fale com o administrador.</div>'}</div>`;
+    if($("#admPlano2"))$("#admPlano2").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)carregarPlano(f)};return}
   const tot=D.pares.length,conc=D.pares.filter(p=>stTarefa(p.id)==="concluida").length;
   const ps=D.pares.filter(p=>(filtro.onda==="todas"||p.onda==filtro.onda)&&(filtro.st==="todas"||(filtro.st==="abertas"?stTarefa(p.id)!=="concluida":stTarefa(p.id)==="concluida"))&&(!filtro.q||(p.id+" "+p.a+" "+p.b).toUpperCase().includes(filtro.q.toUpperCase())));
   const prox=D.pares.find(p=>stTarefa(p.id)==="andamento"&&S.tarefas[p.id].op===S.user)||D.pares.find(p=>stTarefa(p.id)==="pendente");
   $("#app").innerHTML=`
-  <div class="ban">Plano: ${esc(D.base)} · quantidades sem valores · registros salvos na nuvem para toda a equipe.</div>
+  <div class="ban">Plano: ${esc(D.base||"—")} · quantidades sem valores · registros salvos na nuvem para toda a equipe.</div>
   <div class="card"><div class="row"><div class="grow"><b>Plano de arrumação G1/G2</b><div class="mu sm">${conc} de ${tot} tarefas concluídas</div></div>
   ${prox?`<button class="btn la" id="btProx">${stTarefa(prox.id)==="andamento"?"Continuar":"Próxima"}: ${esc(prox.id)}</button>`:""}</div>
   <div class="progress" style="margin-top:10px"><i style="width:${tot?conc/tot*100:0}%"></i></div></div>
