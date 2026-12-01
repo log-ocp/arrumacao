@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#1f4e78">
+<title>Track Marine · Arrumação</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--az:#1f4e78;--az2:#2b6497;--la:#ed7d31;--vd:#2e8b57;--vm:#c2311f;--am:#d99a00;--bg:#f2f5f9;--card:#fff;--bd:#dfe5ee;--tx:#1d2a3a;--mu:#6b7a90}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button,.tab{touch-action:manipulation}
+header{position:sticky;top:0;z-index:20;background:var(--az);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px}
+header h1{font-size:16px;margin:0;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header small{opacity:.75;font-weight:400}
+header .hb{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:8px;padding:7px 11px;cursor:pointer}
+header .hb.on{background:#fff;color:var(--az)}
+main{max-width:1180px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.mu{color:var(--mu)}.sm{font-size:12.5px}.b{font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:600;cursor:pointer;background:var(--az);color:#fff;min-height:46px}
+.btn.sec{background:#e8eef6;color:var(--az)}.btn.ok{background:var(--vd)}.btn.dif{background:#fff;color:var(--vm);border:2px solid var(--vm)}.btn.la{background:var(--la)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.blk{width:100%}
+input.in,select.in{width:100%;border:1px solid var(--bd);border-radius:10px;padding:12px;background:#fff;min-height:46px}
+input.in:focus{outline:2px solid var(--az2);border-color:var(--az2)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;background:#e8eef6;color:var(--az)}
+.pill.p{background:#eef1f5;color:#5b6575}.pill.e{background:#fff3cd;color:#8a6100}.pill.c{background:#dff3e6;color:#1d6b3f}.pill.x{background:#fde2df;color:#9b2618}
+.cls{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:600;color:#fff}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow:auto}
+.tab{border:1px solid var(--bd);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--az);color:#fff;border-color:var(--az)}
+.list .it{display:flex;gap:12px;align-items:center;padding:12px;border-bottom:1px solid var(--bd);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(31,78,120,.12);user-select:none}
+.list .it:last-child{border-bottom:0}.list .it:hover{background:#f7f9fc}
+.ord{width:44px;text-align:center;font-weight:700;color:var(--az)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px}
+.kpi span{display:block;font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.4px}.kpi b{font-size:24px;color:var(--az)}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pal{border:1px solid var(--bd);border-radius:10px;padding:10px;background:#fafbfd}
+.tag{display:inline-block;background:var(--la);color:#fff;border-radius:5px;padding:0 7px;font-weight:700;margin-right:4px}
+.ln{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px;background:#fff;border-left:5px solid #c9d1dc}
+.ln.mv{border-left-color:var(--la)}.ln.st-ok,.ln.st-mov{border-left-color:var(--vd);background:#f3fbf6}.ln.st-dif{border-left-color:var(--vm);background:#fff6f5}
+.ln.hl{box-shadow:0 0 0 3px var(--az2)}
+.ln .top{display:flex;justify-content:space-between;gap:8px}
+.ln .q{font-size:20px;font-weight:700;white-space:nowrap}
+.ln .acts{display:flex;gap:8px;margin-top:8px}.ln .acts .btn{flex:1;padding:10px;min-height:44px}
+.difbox{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sticky{position:sticky;top:58px;z-index:10}
+.scan{display:flex;gap:8px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2a3a;color:#fff;padding:11px 16px;border-radius:10px;font-size:14px;z-index:50;opacity:0;transition:.2s;pointer-events:none;max-width:92vw}
+.toast.on{opacity:1}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{text-align:left;color:var(--mu);font-weight:600;border-bottom:2px solid var(--bd);padding:7px 6px;white-space:nowrap}table.t td{border-bottom:1px solid var(--bd);padding:7px 6px;vertical-align:top}
+.tw{overflow:auto}
+.progress{height:8px;background:#e8eef6;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--vd)}
+.login{max-width:420px;margin:12vh auto}
+.ban{background:#fff8e6;border:1px solid #f2d48a;color:#7a5600;border-radius:10px;padding:9px 12px;font-size:12.5px;margin-bottom:12px}
+@media (max-width:760px){main{padding:10px}.ab{grid-template-columns:1fr}.hide-m{display:none}header h1{font-size:15px}.kpi b{font-size:20px}}
+@media (min-width:1000px){.two{display:grid;grid-template-columns:360px 1fr;gap:14px;align-items:start}}
+.bnav{display:none}
+@media (max-width:760px){header .hb{display:none}main{padding-bottom:86px}
+.bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--bd);box-shadow:0 -4px 14px rgba(20,40,70,.06);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bnav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--mu);padding:6px 0;cursor:pointer;touch-action:manipulation}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom))}.bnav button svg{width:22px;height:22px}.bnav button.on{color:var(--az);font-weight:700}.bnav button:disabled{opacity:.35}}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs .th{position:relative;width:96px;height:96px;border-radius:10px;overflow:hidden;border:1px solid var(--bd);background:#eef1f5}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}.thumbs .th button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;line-height:1}
+.mini{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#eef1f5;flex:none;display:flex;align-items:center;justify-content:center;color:#9aa6b6;font-size:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lbl{display:block;font-size:12.5px;font-weight:600;margin:10px 0 4px}
+.cadlink{background:none;border:0;padding:0;color:var(--az2);font-size:12.5px;cursor:pointer;text-decoration:underline;touch-action:manipulation}
+.voltar{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--az);font-weight:600;padding:4px 0;margin-bottom:8px;cursor:pointer;touch-action:manipulation}
+</style>
+</head>
+<body>
+<header><h1 id="hd">Track Marine · Arrumação</h1><span id="nuv" class="sm" title="Situação da gravação na nuvem"></span><span id="hdUser" class="sm hide-m"></span><button class="hb" id="nvTar">Tarefas</button><button class="hb" id="nvCad">Cadastro</button><button class="hb" id="nvGes">Gestão</button><button class="hb" id="nvSair" title="Trocar operador">⎋</button></header>
+<main id="app"></main>
+<nav class="bnav"><button id="bnIni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Início</button><button id="bnAtu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Tarefa atual</button><button id="bnCad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>Cadastro</button><button id="bnGes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Gestão</button><button id="bnSair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>Sair</button></nav>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+/* ===================== Banco: Supabase =====================
+   O código fica público no GitHub; os dados NÃO. Tudo é lido e gravado no Supabase,
+   e as regras de acesso (RLS) só liberam para e-mails da tabela "operadores". */
+const CFG=window.TM_CONFIG||{};
+const sb=(window.supabase&&CFG.url&&CFG.chave)?window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+let D={base:"",pares:[],linhas:[]},PAR={},LIN_E={},MAT={},MATS=[];
+function montar(){PAR=Object.fromEntries(D.pares.map(p=>[p.id,p]));LIN_E={};D.linhas.forEach(l=>{(LIN_E[l.e]=LIN_E[l.e]||[]).push(l)});
+  MAT={};D.linhas.forEach(l=>{const m=MAT[l.mat]=MAT[l.mat]||{mat:l.mat,txt:l.txt,um:l.um,ends:[]};m.ends.push({e:l.e,q:+l.q,unif:l.unif});if(!m.txt&&l.txt)m.txt=l.txt});
+  MATS=Object.values(MAT).sort((a,b)=>a.mat.localeCompare(b.mat))}
+const COR={"Livre":"#ed7d31","Estratégico":"#7b5cc4","Crossdocking":"#2a78d6","OceanPact":"#8c5a2b","Obra":"#1f9e6e","Mobilização para Contrato":"#d4a017","Inventário":"#d6408e","Sem classificação":"#8a93a3"};
+let OP=null,S={user:"",tarefas:{},linhas:{},cad:{},eventos:[]};
+const COLS={tarefas:["tarefas","par_id",["status","inicio","fim","op"]],linhas:["linhas_reg","i",["st","cont","mot","u","t","bip"]],cad:["cadastro_material","mat",["peso","c","l","a","vol","nf","fotos","obs","u","t"]]};
+let SNAP={tarefas:{},linhas:{},cad:{}},FILA=[],URLS={};
+async function todos(tb,ord){const out=[];for(let de=0;;de+=1000){const {data,error}=await sb.from(tb).select("*").order(ord).range(de,de+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
+const valor=(r,cols)=>{const v={};cols.forEach(c=>{if(r[c]!=null)v[c]=r[c]});return v};
+async function puxar(){const [rt,rl,rc]=await Promise.all([todos("tarefas","par_id"),todos("linhas_reg","i"),todos("cadastro_material","mat")]);
+  for(const [k,rows] of [["tarefas",rt],["linhas",rl],["cad",rc]]){const [,pk,cols]=COLS[k];
+    const sujas=new Set([...Object.keys(S[k]).filter(id=>JSON.stringify(S[k][id])!==SNAP[k][id]),...Object.keys(SNAP[k]).filter(id=>!(id in S[k]))]);
+    const novo={},snap={};rows.forEach(r=>{const v=valor(r,cols);novo[r[pk]]=v;snap[r[pk]]=JSON.stringify(v)});
+    sujas.forEach(id=>{if(id in S[k])novo[id]=S[k][id];else delete novo[id]});S[k]=novo;SNAP[k]=snap}}
+let SYNC=null,DENOVO=false,ERROS=0;
+function sincronizar(){if(!sb||!OP)return Promise.resolve();if(SYNC){DENOVO=true;return SYNC}
+  SYNC=(async()=>{let erro=0;
+    for(const k in COLS){const [tb,pk,cols]=COLS[k],up=[],del=[];
+      for(const id in S[k]){const j=JSON.stringify(S[k][id]);if(SNAP[k][id]!==j){const r={[pk]:k==="linhas"?+id:id,atualizado_em:new Date().toISOString()};cols.forEach(c=>r[c]=S[k][id][c]??null);up.push([id,j,r])}}
+      for(const id in SNAP[k])if(!(id in S[k]))del.push(id);
+      if(up.length){const {error}=await sb.from(tb).upsert(up.map(x=>x[2]));if(error){erro++;console.warn(tb,error)}else up.forEach(([id,j])=>SNAP[k][id]=j)}
+      if(del.length){const {error}=await sb.from(tb).delete().in(pk,del.map(id=>k==="linhas"?+id:id));if(error){erro++;console.warn(tb,error)}else del.forEach(id=>delete SNAP[k][id])}}
+    if(FILA.length){const lote=FILA.splice(0);const {error}=await sb.from("eventos").insert(lote);if(error){FILA.unshift(...lote);erro++;console.warn("eventos",error)}}
+    ERROS=erro;nuvem()})().catch(e=>{ERROS=1;nuvem();console.warn(e)}).finally(()=>{SYNC=null;if(DENOVO){DENOVO=false;sincronizar()}});
+  return SYNC}
+function pendentes(){let n=FILA.length;for(const k in COLS){for(const id in S[k])if(JSON.stringify(S[k][id])!==SNAP[k][id])n++;for(const id in SNAP[k])if(!(id in S[k]))n++}return n}
+function nuvem(){const el=document.getElementById("nuv");if(!el)return;if(!OP){el.textContent="";return}const n=pendentes();
+  el.innerHTML=n?`<span style="color:#ffd27a">● ${n} não enviado${n>1?"s":""}</span>`:`<span style="color:#9be3b6">● salvo</span>`}
+let TSAL=null;const salvar=()=>{nuvem();clearTimeout(TSAL);TSAL=setTimeout(sincronizar,250)};
+const agora=()=>new Date().toISOString();
+const ev=(tipo,dados)=>{const e={t:agora(),u:S.user,tipo,dados:dados||{}};S.eventos.push(e);FILA.push(e);salvar()};
+async function urlsFotos(paths){const falta=[...new Set(paths.filter(p=>p&&!URLS[p]))];if(!falta.length)return;
+  const {data,error}=await sb.storage.from("fotos").createSignedUrls(falta,3600);if(!error&&data)data.forEach(d=>{if(d.signedUrl)URLS[d.path]=d.signedUrl})}
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const fmtQ=v=>(+v).toLocaleString("pt-BR",{maximumFractionDigits:3});
+const hhmm=s=>s?new Date(s).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+const minutos=(a,b)=>a&&b?Math.round((new Date(b)-new Date(a))/600)/100:null;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove("on"),2200)}
+const linhasDoPar=p=>[...(LIN_E[p.a]||[]),...(p.b?LIN_E[p.b]||[]:[])];
+const stTarefa=id=>(S.tarefas[id]||{}).status||"pendente";
+const stLinha=i=>(S.linhas[i]||{}).st||"";
+const clsTag=c=>`<span class="cls" style="background:${COR[c]||"#8a93a3"}">${esc(c)}</span>`;
+const pillSt=s=>({pendente:'<span class="pill p">pendente</span>',andamento:'<span class="pill e">em andamento</span>',concluida:'<span class="pill c">concluída</span>'})[s];
+
+/* ===================== Rotas ===================== */
+let RECUP=/type=recovery/.test(location.hash);
+let ATUAL=(()=>{try{const h=decodeURIComponent(location.hash.slice(1));return /access_token|type=|error=/.test(h)?"":h}catch(e){return ""}})();
+function rota(){const h=ATUAL;if(!OP){document.querySelector(".bnav").style.display="none";return telaLogin()}
+  $("#hdUser").textContent=S.user;{const at=D.pares.find(p=>stTarefa(p.id)==="andamento"&&S.tarefas[p.id].op===S.user);$("#bnIni").classList.toggle("on",h===""||h==="/");$("#bnGes").classList.toggle("on",h==="gestao");$("#bnCad").classList.toggle("on",h.startsWith("cad"));$("#nvCad").classList.toggle("on",h.startsWith("cad"));$("#bnAtu").classList.toggle("on",!!at&&h==="par-"+at.id);$("#bnAtu").disabled=!at;$("#bnAtu").onclick=()=>at&&ir("par-"+at.id)}document.querySelector(".bnav").style.display="";$("#nvTar").classList.toggle("on",h!=="gestao"&&!h.startsWith("cad"));$("#nvGes").classList.toggle("on",h==="gestao");
+  if(h.startsWith("par-"))return telaPar(h.slice(4));
+  if(h.startsWith("cad-"))return telaCadMat(h.slice(4));
+  if(h==="cad")return telaCad();
+  if(h==="gestao")return telaGestao();
+  return telaLista()}
+window.addEventListener("hashchange",()=>{try{const h=decodeURIComponent(location.hash.slice(1));if(/access_token|type=/.test(h))return;if(h!==ATUAL){ATUAL=h;rota()}}catch(e){}});
+$("#nvTar").onclick=()=>ir("");$("#nvGes").onclick=()=>ir("gestao");
+$("#nvSair").onclick=()=>confirma("Sair do app?",async()=>{await sincronizar();await sb.auth.signOut();OP=null;S={user:"",tarefas:{},linhas:{},cad:{},eventos:[]};SNAP={tarefas:{},linhas:{},cad:{}};nuvem();$("#hdUser").textContent="";ATUAL="";rota()});
+$("#bnIni").onclick=()=>ir("");$("#bnGes").onclick=()=>ir("gestao");$("#bnCad").onclick=()=>ir("cad");$("#nvCad").onclick=()=>ir("cad");$("#bnSair").onclick=()=>$("#nvSair").onclick();
+
+/* ===================== Login, senha e carga dos dados ===================== */
+function telaAviso(titulo,txt){document.querySelector(".bnav").style.display="none";$("#app").innerHTML=`<div class="login card"><h2 style="margin:0 0 6px">${esc(titulo)}</h2><div class="mu">${txt}</div></div>`}
+function telaLogin(msg){document.querySelector(".bnav").style.display="none";
+  $("#app").innerHTML=`<div class="login card"><h2 style="margin:0 0 4px">Track Marine · Arrumação</h2>
+<div class="mu sm" style="margin-bottom:14px">Entre com seu e-mail da OceanPact</div>
+${msg?`<div class="ban">${esc(msg)}</div>`:""}
+<label class="sm b" for="lgE">E-mail</label><input class="in" id="lgE" type="email" inputmode="email" autocomplete="username" placeholder="nome.sobrenome@oceanpact.com">
+<label class="sm b" for="lgS" style="display:block;margin-top:10px">Senha</label><input class="in" id="lgS" type="password" autocomplete="current-password">
+<button class="btn blk" style="margin-top:12px" id="lgGo">Entrar</button>
+<button class="cadlink" id="lgEsq" style="margin-top:14px">Esqueci minha senha</button></div>`;
+  const go=async()=>{const email=$("#lgE").value.trim().toLowerCase(),senha=$("#lgS").value;if(!email)return $("#lgE").focus();if(!senha)return $("#lgS").focus();
+    $("#lgGo").disabled=true;$("#lgGo").textContent="Entrando…";
+    const {error}=await sb.auth.signInWithPassword({email,password:senha});
+    if(error){$("#lgGo").disabled=false;$("#lgGo").textContent="Entrar";return toast(/invalid/i.test(error.message)?"E-mail ou senha incorretos":"Não foi possível entrar: "+error.message)}
+    entrar()};
+  $("#lgGo").onclick=go;$("#lgS").onkeydown=e=>{if(e.key==="Enter")go()};$("#lgE").onkeydown=e=>{if(e.key==="Enter")$("#lgS").focus()};
+  $("#lgEsq").onclick=async()=>{const email=$("#lgE").value.trim().toLowerCase();if(!email){toast("Digite seu e-mail e toque de novo em “Esqueci minha senha”");return $("#lgE").focus()}
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    if(error)return toast(/rate|limit/i.test(error.message)?"Limite de e-mails atingido. Peça ao administrador para redefinir sua senha.":"Erro: "+error.message);
+    telaAviso("Confira seu e-mail",`Se <b>${esc(email)}</b> estiver cadastrado, chega um link para criar uma senha nova. Veja também a caixa de spam.<br><br><button class="btn sec" onclick="telaLogin()">Voltar ao login</button>`)};
+  $("#lgE").focus()}
+function telaSenha(modo){/* modo: "primeiro" | "recuperar" | "trocar" */
+  document.querySelector(".bnav").style.display=modo==="trocar"?"":"none";
+  const tit={primeiro:"Crie sua senha",recuperar:"Crie uma senha nova",trocar:"Trocar minha senha"}[modo];
+  const sub={primeiro:"Primeiro acesso: troque a senha padrão por uma só sua.",recuperar:"Digite a nova senha duas vezes.",trocar:"Digite a nova senha duas vezes."}[modo];
+  $("#app").innerHTML=`<div class="login card">${modo==="trocar"?'<button class="voltar" id="psV">‹ Voltar</button>':""}<h2 style="margin:0 0 4px">${tit}</h2><div class="mu sm" style="margin-bottom:14px">${sub}</div>
+<label class="sm b" for="ps1">Nova senha</label><input class="in" id="ps1" type="password" autocomplete="new-password">
+<label class="sm b" for="ps2" style="display:block;margin-top:10px">Repita a nova senha</label><input class="in" id="ps2" type="password" autocomplete="new-password">
+<div class="sm mu" style="margin-top:6px">Mínimo de 8 caracteres. Não use a senha padrão.</div>
+<button class="btn blk ok" style="margin-top:12px" id="psGo">Salvar senha</button>${modo!=="trocar"?'<button class="cadlink" id="psSair" style="margin-top:14px">Sair</button>':""}</div>`;
+  if($("#psV"))$("#psV").onclick=()=>ir("gestao");
+  if($("#psSair"))$("#psSair").onclick=async()=>{await sb.auth.signOut();OP=null;RECUP=false;telaLogin()};
+  const go=async()=>{const a=$("#ps1").value,b=$("#ps2").value;
+    if(a.length<8)return toast("A senha precisa ter pelo menos 8 caracteres");
+    if(/^(\d)\1*$|^12345678?9?0?$/.test(a)||a==="123456")return toast("Senha fraca demais, escolha outra");
+    if(a!==b)return toast("As duas senhas não são iguais");
+    $("#psGo").disabled=true;const {error}=await sb.auth.updateUser({password:a});$("#psGo").disabled=false;
+    if(error)return toast(/different/i.test(error.message)?"A senha nova precisa ser diferente da atual":"Erro: "+error.message);
+    await sb.rpc("senha_trocada");RECUP=false;try{history.replaceState(null,"",location.pathname)}catch(e){}
+    toast("Senha salva");if(modo==="trocar")return ir("gestao");entrar()};
+  $("#psGo").onclick=go;$("#ps2").onkeydown=e=>{if(e.key==="Enter")go()};$("#ps1").focus()}
+async function carregarTudo(){const [cfg,pares,linhas,evs]=await Promise.all([sb.from("config").select("*").eq("chave","base").maybeSingle(),todos("plano_pares","o"),todos("plano_linhas","i"),todos("eventos","id")]);
+  D={base:(cfg.data&&cfg.data.valor)||"",pares:pares.map(p=>({...p,b:p.b||"",fb:p.fb||"",onde:p.onde||"",obs:p.obs||""})),linhas:linhas.map(l=>({...l,q:+l.q,txt:l.txt||"",unif:l.unif||"",qr:l.qr||"",par:l.par||"",para:l.para||""}))};montar();
+  S.eventos=evs.map(e=>({t:e.t,u:e.u,tipo:e.tipo,dados:e.dados||{}}));await puxar()}
+async function entrar(){telaAviso("Carregando…","Buscando o plano e os registros da equipe.");
+  try{const {data:{user}}=await sb.auth.getUser();if(!user)return telaLogin();const email=(user.email||"").toLowerCase();
+    if(RECUP)return telaSenha("recuperar");
+    const {data:op,error}=await sb.from("operadores").select("*").eq("email",email).maybeSingle();
+    if(error||!op||!op.ativo){await sb.auth.signOut();return telaLogin("Este e-mail não tem acesso ao app. Fale com o administrador.")}
+    OP=op;S.user=op.nome;$("#hdUser").textContent=op.nome;
+    if(op.trocar_senha)return telaSenha("primeiro");
+    await carregarTudo();nuvem();
+    if(!D.pares.length){if(op.papel==="admin"){toast("Carregue o plano na Gestão");ATUAL="gestao"}else return telaAviso("Plano ainda não carregado","O administrador ainda não carregou o plano de arrumação.")}
+    ev("login",{});rota()}
+  catch(e){console.warn(e);telaAviso("Sem conexão com o banco",`Não consegui ler os dados (${esc(e.message||e)}).<br><br><button class="btn" onclick="entrar()">Tentar de novo</button>`)}}
+async function carregarPlano(file){let d;try{d=JSON.parse(await file.text())}catch(e){return toast("Arquivo inválido")}
+  if(!d||!Array.isArray(d.pares)||!Array.isArray(d.linhas))return toast("O arquivo não tem pares e linhas do plano");
+  confirma(`Carregar o plano "${d.base||file.name}" com ${d.pares.length} pares e ${d.linhas.length} linhas? Ele substitui o plano atual. Os registros já feitos continuam no banco: exporte os Excel antes de trocar de plano.`,async()=>{
+    telaAviso("Carregando o plano…","Não feche esta tela.");
+    try{const chk=r=>{if(r.error)throw r.error};
+      chk(await sb.from("plano_linhas").delete().gte("i",0));chk(await sb.from("plano_pares").delete().neq("id",""));
+      const CP=["id","o","onda","tipo","a","b","fa","fb","mv","onde","obs"],CL=["i","e","mat","txt","q","um","cls","dep","unif","qr","par","para"];
+      const pick=(o,cs)=>Object.fromEntries(cs.map(c=>[c,o[c]===""?null:o[c]??null]));
+      for(let k=0;k<d.pares.length;k+=500)chk(await sb.from("plano_pares").insert(d.pares.slice(k,k+500).map(p=>pick(p,CP))));
+      for(let k=0;k<d.linhas.length;k+=500){chk(await sb.from("plano_linhas").insert(d.linhas.slice(k,k+500).map(l=>pick(l,CL))));telaAviso("Carregando o plano…",`${Math.min(k+500,d.linhas.length)} de ${d.linhas.length} linhas`)}
+      chk(await sb.from("config").upsert({chave:"base",valor:d.base||file.name}));
+      ev("plano_carregado",{base:d.base||file.name,pares:d.pares.length,linhas:d.linhas.length});await carregarTudo();toast("Plano carregado");ir("")}
+    catch(e){console.warn(e);telaAviso("Erro ao carregar o plano",esc(e.message||e)+'<br><br><button class="btn" onclick="ir(\'gestao\')">Voltar</button>')}})}
+
+/* ===================== Lista de tarefas ===================== */
+let filtro={onda:"todas",st:"abertas",q:""};
+function telaLista(){
+  const tot=D.pares.length,conc=D.pares.filter(p=>stTarefa(p.id)==="concluida").length;
+  const ps=D.pares.filter(p=>(filtro.onda==="todas"||p.onda==filtro.onda)&&(filtro.st==="todas"||(filtro.st==="abertas"?stTarefa(p.id)!=="concluida":stTarefa(p.id)==="concluida"))&&(!filtro.q||(p.id+" "+p.a+" "+p.b).toUpperCase().includes(filtro.q.toUpperCase())));
+  const prox=D.pares.find(p=>stTarefa(p.id)==="andamento"&&S.tarefas[p.id].op===S.user)||D.pares.find(p=>stTarefa(p.id)==="pendente");
+  $("#app").innerHTML=`
+  <div class="ban">Plano: ${esc(D.base)} · quantidades sem valores · registros salvos na nuvem para toda a equipe.</div>
+  <div class="card"><div class="row"><div class="grow"><b>Plano de arrumação G1/G2</b><div class="mu sm">${conc} de ${tot} tarefas concluídas</div></div>
+  ${prox?`<button class="btn la" id="btProx">${stTarefa(prox.id)==="andamento"?"Continuar":"Próxima"}: ${esc(prox.id)}</button>`:""}</div>
+  <div class="progress" style="margin-top:10px"><i style="width:${tot?conc/tot*100:0}%"></i></div></div>
+  <div class="tabs">${["todas",1,2,3].map(o=>`<button class="tab ${filtro.onda==o?"on":""}" data-o="${o}">${o==="todas"?"Todas as ondas":"Onda "+o}</button>`).join("")}
+  ${["abertas","concluidas","todas"].map(s=>`<button class="tab ${filtro.st===s?"on":""}" data-s="${s}">${{abertas:"Abertas",concluidas:"Concluídas",todas:"Todas"}[s]}</button>`).join("")}</div>
+  <input class="in" id="fq" placeholder="Buscar par ou endereço" value="${esc(filtro.q)}" style="margin-bottom:10px">
+  <div class="card list" style="padding:0">${ps.slice(0,300).map(p=>`<div class="it" role="button" tabindex="0" data-p="${esc(p.id)}"><div class="ord">${p.o}</div>
+  <div class="grow"><div class="row"><b>${esc(p.id)}</b><span class="mu sm">${esc(p.tipo)}${p.onde?" · "+esc(p.onde):""}</span></div>
+  <div class="sm">${esc(p.a)}${p.b?" ⇄ "+esc(p.b):""} · ${p.mv} linha${p.mv>1?"s":""} a mover</div></div>${pillSt(stTarefa(p.id))}</div>`).join("")||'<div class="it mu">Nenhuma tarefa neste filtro.</div>'}</div>`;
+  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{filtro.onda=b.dataset.o==="todas"?"todas":+b.dataset.o;telaLista()});
+  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{filtro.st=b.dataset.s;telaLista()});
+  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>ir("par-"+b.dataset.p));
+  $("#fq").oninput=e=>{filtro.q=e.target.value;const c=e.target.selectionStart;telaLista();$("#fq").focus();$("#fq").setSelectionRange(c,c)};
+  if(prox)$("#btProx").onclick=()=>ir("par-"+prox.id);
+}
+
+/* ===================== Execução de um par ===================== */
+function telaPar(id){const p=PAR[id];if(!p){ir("");return}
+  const T=S.tarefas[id]||{},st=T.status||"pendente",ls=linhasDoPar(p);
+  const feitos=ls.filter(l=>stLinha(l.i)).length,difs=ls.filter(l=>stLinha(l.i)==="dif").length;
+  const pal=(e,lado,fica)=>`<div class="pal"><div><span class="tag">${lado}</span><b>${esc(e)}</b></div><div class="sm mu" style="margin-top:3px">fica só: <b style="color:var(--tx)">${esc(fica)}</b></div></div>`;
+  $("#app").innerHTML=`<button class="voltar" id="btVoltar">‹ Voltar para a lista</button><div class="two"><div>
+   <div class="card"><div class="row"><b style="font-size:18px">${esc(p.id)}</b>${pillSt(st)}<span class="grow"></span><span class="mu sm">${p.o} de ${D.pares.length}</span></div>
+   <div class="mu sm" style="margin:2px 0 10px">${esc(p.tipo)}${p.onde?" · "+esc(p.onde):""} · ${p.mv} linha${p.mv>1?"s":""} a mover</div>
+   <div class="ab">${pal(p.a,"A",p.fa)}${p.b?pal(p.b,"B",p.fb):`<div class="pal"><span class="tag">B</span><b>${esc(p.fb==="pallets novos"?"pallets novos":"pallet vazio")}</b><div class="sm mu" style="margin-top:3px">recebe: <b style="color:var(--tx)">${esc(p.fb)}</b></div></div>`}</div>
+   ${p.obs?`<div class="sm" style="margin-top:8px;color:#8a5a00">${esc(p.obs)}</div>`:""}
+   <div class="sm mu" style="margin-top:10px">${T.inicio?"Início "+hhmm(T.inicio)+" · "+esc(T.op||""):""}${T.fim?" · Fim "+hhmm(T.fim)+" · "+minutos(T.inicio,T.fim)+" min":""}</div>
+   <div style="margin-top:10px">${st==="pendente"?`<button class="btn blk la" id="btIni">Desci os pallets · iniciar</button>`:st==="andamento"?`<button class="btn blk ok" id="btFim">Concluir tarefa (${feitos}/${ls.length} linhas)</button>`:`<button class="btn blk sec" id="btReabrir">Reabrir tarefa</button>`}</div>
+   ${difs?`<div class="sm" style="margin-top:8px;color:var(--vm)">${difs} diferença${difs>1?"s":""} de saldo registrada${difs>1?"s":""}</div>`:""}
+   </div></div>
+   <div>${st==="andamento"?`<div class="card sticky"><div class="scan"><input class="in" id="scan" placeholder="Bipe a unificada, o QR ou o material" autocomplete="off"><button class="btn sec" id="btScan">OK</button></div></div>`:""}
+   ${[p.a,p.b].filter(Boolean).map((e,k)=>`<div class="card"><div class="row" style="margin-bottom:8px"><span class="tag">${k?"B":"A"}</span><b>${esc(e)}</b><span class="mu sm">${(LIN_E[e]||[]).length} linhas no sistema</span></div>${(LIN_E[e]||[]).map(l=>linhaHTML(l,st)).join("")||'<div class="mu sm">Sem linhas no sistema para este endereço.</div>'}</div>`).join("")}
+   </div></div>`;
+  $("#btVoltar").onclick=()=>ir("");
+  if($("#btIni"))$("#btIni").onclick=async()=>{const go=()=>{S.tarefas[id]={status:"andamento",inicio:agora(),op:S.user};ev("inicio_tarefa",{par:id});rota();setTimeout(()=>$("#scan")&&$("#scan").focus(),50)};
+    const {data}=await sb.from("tarefas").select("*").eq("par_id",id).maybeSingle();
+    if(data&&data.status&&data.status!=="pendente"&&data.op&&data.op!==S.user){S.tarefas[id]=valor(data,COLS.tarefas[2]);SNAP.tarefas[id]=JSON.stringify(S.tarefas[id]);confirma(`${data.op} já ${data.status==="concluida"?"concluiu":"iniciou"} esta tarefa. Assumir mesmo assim?`,go)}else go()};
+  if($("#btFim"))$("#btFim").onclick=()=>{const falta=ls.length-ls.filter(l=>stLinha(l.i)).length;const fim=()=>{Object.assign(S.tarefas[id],{status:"concluida",fim:agora()});ev("fim_tarefa",{par:id,pendentes:falta});toast("Tarefa concluída");const nx=D.pares.find(q=>q.o>p.o&&stTarefa(q.id)!=="concluida");ir(nx?"par-"+nx.id:"")};falta?confirma(`${falta} linha(s) sem conferência. Concluir mesmo assim?`,fim):fim()};
+  if($("#btReabrir"))$("#btReabrir").onclick=()=>{S.tarefas[id].status="andamento";delete S.tarefas[id].fim;ev("reabrir_tarefa",{par:id});rota()};
+  if($("#scan")){const f=()=>{bipar(p,$("#scan").value);$("#scan").value="";$("#scan").focus()};$("#scan").onkeydown=e=>{if(e.key==="Enter")f()};$("#btScan").onclick=f;$("#scan").focus()}
+  document.querySelectorAll("[data-ac]").forEach(b=>b.onclick=()=>acao(+b.dataset.i,b.dataset.ac,p));
+  document.querySelectorAll("[data-cad]").forEach(b=>b.onclick=()=>ir("cad-"+b.dataset.cad));
+}
+function linhaHTML(l,st){const s=S.linhas[l.i]||{},ed=st==="andamento";
+  const mv=l.par?`<div class="sm" style="margin-top:4px;color:#b45309"><b>Mover →</b> ${esc(l.para)}</div>`:`<div class="sm mu" style="margin-top:4px">Fica neste pallet</div>`;
+  const stt=s.st==="mov"?`<div class="sm" style="color:var(--vd);margin-top:4px">✓ movido · ${esc(s.u)} ${hhmm(s.t)}</div>`:s.st==="ok"?`<div class="sm" style="color:var(--vd);margin-top:4px">✓ conferido · ${esc(s.u)} ${hhmm(s.t)}</div>`:s.st==="dif"?`<div class="sm" style="color:var(--vm);margin-top:4px">Diferença: contado ${fmtQ(s.cont)} (${s.cont-l.q>0?"+":""}${fmtQ(s.cont-l.q)}) · ${esc(s.mot)} · ${esc(s.u)}</div>`:"";
+  return `<div class="ln ${l.par?"mv":""} ${s.st?"st-"+s.st:""}" id="ln${l.i}"><div class="top"><div><b>${esc(l.mat)}</b> ${clsTag(l.cls)}<div class="sm">${esc(l.txt)}</div><div class="sm mu">${esc(l.dep)}${l.unif?" · "+esc(l.unif):""}</div><button class="cadlink" data-cad="${esc(l.mat)}">${S.cad[l.mat]?"✓ peso, volume e foto":"+ peso, volume e foto"}</button></div><div class="q">${fmtQ(l.q)} <span class="sm mu">${esc(l.um)}</span></div></div>${mv}${stt}
+  ${ed?`<div class="acts">${s.st?`<button class="btn sec" data-ac="desfazer" data-i="${l.i}">Desfazer</button>`:`<button class="btn ok" data-ac="${l.par?"mov":"ok"}" data-i="${l.i}">${l.par?"Movido":"Confere"}</button><button class="btn dif" data-ac="dif" data-i="${l.i}">Diferença</button>`}</div><div id="db${l.i}"></div>`:""}</div>`}
+function acao(i,ac,p){const l=D.linhas[i];
+  if(ac==="desfazer"){delete S.linhas[i];ev("desfazer",{par:p.id,linha:i});return rota()}
+  if(ac==="ok"||ac==="mov"){S.linhas[i]={st:ac,u:S.user,t:agora()};ev(ac==="mov"?"movido":"confere",{par:p.id,linha:i,mat:l.mat,q:l.q,de:l.e,para:l.para||l.e});return rota()}
+  if(ac==="dif"){const box=$("#db"+i);box.innerHTML=`<div class="difbox"><input class="in" id="dq${i}" type="number" inputmode="decimal" step="any" min="0" placeholder="Qtd contada (sistema ${fmtQ(l.q)})"><select class="in" id="dm${i}"><option>Quantidade diferente</option><option>Material não encontrado</option><option>Material errado no pallet</option><option>Material a mais (sobra)</option></select><button class="btn" id="ds${i}" style="grid-column:1/-1">Registrar diferença</button></div>`;
+    $("#dm"+i).onchange=e=>{if(e.target.value==="Material não encontrado")$("#dq"+i).value=0};$("#dq"+i).focus();
+    $("#ds"+i).onclick=()=>{const v=$("#dq"+i).value;if(v===""||isNaN(+v))return $("#dq"+i).focus();const c=+v,m=$("#dm"+i).value;S.linhas[i]={st:"dif",cont:c,mot:m,u:S.user,t:agora()};ev("diferenca",{par:p.id,linha:i,mat:l.mat,sistema:l.q,contado:c,motivo:m,end:l.e});toast(`Diferença registrada: ${c-l.q>0?"+":""}${fmtQ(c-l.q)} ${l.um}`);rota()}}}
+function bipar(p,cod){cod=(cod||"").trim().toUpperCase();if(!cod)return;const ls=linhasDoPar(p);
+  const n=s=>String(s||"").toUpperCase().replace(/^LOTE\s*/,"");
+  const hit=ls.filter(l=>[l.unif,l.qr,l.mat].some(x=>x&&(String(x).toUpperCase()===cod||n(x)===n(cod))));
+  if(!hit.length){toast("Código não está nestes pallets");ev("bipe_nao_encontrado",{par:p.id,cod});return}
+  const l=hit.find(x=>!stLinha(x.i))||hit[0];
+  if(!stLinha(l.i)){S.linhas[l.i]={st:l.par?"mov":"ok",u:S.user,t:agora(),bip:1};ev(l.par?"movido":"confere",{par:p.id,linha:l.i,mat:l.mat,q:l.q,de:l.e,para:l.para||l.e,bipe:cod});toast(`${l.mat} · ${l.par?"movido para "+l.para:"conferido"}`);rota()}
+  else toast(`${l.mat} já registrado`);
+  setTimeout(()=>{const el=$("#ln"+l.i);if(el){el.classList.add("hl");el.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>el.classList.remove("hl"),1600)}},60)}
+
+
+/* ===================== Cadastro de material ===================== */
+let filCad={q:"",st:"pend"};
+const num=v=>{v=String(v??"").replace(",",".").trim();return v===""||isNaN(+v)?null:+v};
+const fmtIn=v=>v==null?"":String(v).replace(".",",");
+const fmtN=(v,d=3)=>v==null?"":(+v).toLocaleString("pt-BR",{maximumFractionDigits:d});
+function codigoParaMat(cod){cod=(cod||"").trim();if(!cod)return null;const U=cod.toUpperCase();
+  if(MAT[U])return U;
+  if(cod.includes("//")){const m=cod.split("//")[1];if(MAT[m])return m}
+  const n=s=>String(s||"").toUpperCase().replace(/^LOTE\s*/,"");
+  const l=D.linhas.find(l=>l.unif&&n(l.unif)===n(cod));return l?l.mat:null}
+function linhasCad(){return MATS.map(m=>{const c=S.cad[m.mat];return c?{"Material":m.mat,"Texto":m.txt,"UM":m.um,"Peso unitário (kg)":c.peso,"Comprimento (cm)":c.c,"Largura (cm)":c.l,"Altura (cm)":c.a,"Volume unitário (m³)":c.vol,"Fotos":c.nf||0,"Observação":c.obs||"","Operador":c.u,"Data":hhmm(c.t)}:null}).filter(Boolean)}
+function telaCad(){
+  const tot=MATS.length,feitos=MATS.filter(m=>S.cad[m.mat]).length,Q=filCad.q.trim().toUpperCase();
+  const matQ=Q?codigoParaMat(filCad.q):null;
+  const ls=MATS.filter(m=>(filCad.st==="todos"||(filCad.st==="pend"?!S.cad[m.mat]:!!S.cad[m.mat]))&&(!Q||m.mat===matQ||(m.mat+" "+m.txt+" "+m.ends.map(e=>e.e+" "+e.unif).join(" ")).toUpperCase().includes(Q)));
+  $("#app").innerHTML=`<div class="card"><div class="row"><b style="font-size:17px">Cadastro de material</b><span class="grow"></span><span class="mu sm">${feitos} de ${tot} materiais</span></div>
+   <div class="progress" style="margin:8px 0 12px"><i style="width:${tot?feitos/tot*100:0}%"></i></div>
+   <div class="scan"><input class="in" id="cq" placeholder="Bipe ou digite material, unificada, QR, texto ou endereço" value="${esc(filCad.q)}" autocomplete="off"><button class="btn sec" id="cGo">OK</button></div>
+   <div class="tabs" style="margin:10px 0 0">${[["pend","Pendentes"],["feito","Cadastrados"],["todos","Todos"]].map(([k,n])=>`<button class="tab ${filCad.st===k?"on":""}" data-st="${k}">${n}</button>`).join("")}</div><button class="btn sec blk" id="xlCad" style="margin-top:10px">⬇ Excel · Cadastro de materiais (${feitos})</button></div>
+   <div class="card list" style="padding:0">${ls.slice(0,80).map(m=>{const c=S.cad[m.mat],f=c&&c.fotos&&c.fotos[0]?c.fotos[0]:null;
+     return `<div class="it" data-m="${esc(m.mat)}">${f?`<img class="mini" data-foto="${esc(f)}" src="${URLS[f]||""}" alt="">`:`<div class="mini">${c?"✓":"□"}</div>`}<div class="grow"><b>${esc(m.mat)}</b> ${c?'<span class="pill c">cadastrado</span>':""}<div class="sm">${esc(m.txt)}</div><div class="sm mu">${m.ends.length} endereço${m.ends.length>1?"s":""} · ${esc(m.ends[0].e)}${c?` · ${fmtN(c.peso)} kg · ${fmtN(c.vol,4)} m³`:""}</div></div><span class="mu">›</span></div>`}).join("")||'<div class="mu" style="padding:14px">Nenhum material encontrado.</div>'}
+   ${ls.length>80?`<div class="mu sm" style="padding:10px 14px">Mostrando 80 de ${ls.length}. Use a busca para achar o material.</div>`:""}</div>`;
+  const busca=()=>{filCad.q=$("#cq").value;const m=codigoParaMat(filCad.q);if(m&&filCad.q.trim().length>3){filCad.q="";return ir("cad-"+m)}telaCad();const i=$("#cq");i.focus();i.setSelectionRange(i.value.length,i.value.length)};
+  $("#cq").onkeydown=e=>{if(e.key==="Enter")busca()};$("#cGo").onclick=busca;
+  document.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{filCad.st=b.dataset.st;telaCad()});
+  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>ir("cad-"+b.dataset.m));
+  $("#xlCad").onclick=()=>baixarExcel("Cadastro_de_materiais",[["Cadastro de materiais",linhasCad()]]);
+  const ps=[...document.querySelectorAll("img[data-foto]")].map(i=>i.dataset.foto);if(ps.length)urlsFotos(ps).then(()=>document.querySelectorAll("img[data-foto]").forEach(i=>{if(URLS[i.dataset.foto])i.src=URLS[i.dataset.foto]}));
+  if(!Q)$("#cq").focus()}
+function reduzirFoto(file){return new Promise((ok,err)=>{const r=new FileReader();r.onerror=err;r.onload=()=>{const im=new Image();im.onerror=err;im.onload=()=>{const M=900,k=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);ok(cv.toDataURL("image/jpeg",.7))};im.src=r.result};r.readAsDataURL(file)})}
+function telaCadMat(mat){const m=MAT[mat];if(!m){toast("Material não encontrado");return ir("cad")}
+  const c=S.cad[mat]||{};let fotos=(c.fotos||[]).map(p=>({p}));const volta=ANT&&ANT.startsWith("par-")?ANT:"cad";
+  $("#app").innerHTML=`<button class="voltar" id="cVolta">‹ ${volta==="cad"?"Voltar para a lista de materiais":"Voltar para a tarefa "+esc(volta.slice(4))}</button><div class="two"><div>
+   <div class="card"><div class="row"><b style="font-size:18px">${esc(m.mat)}</b>${S.cad[mat]?'<span class="pill c">cadastrado</span>':'<span class="pill p">pendente</span>'}</div>
+   <div style="margin:4px 0">${esc(m.txt)}</div><div class="sm mu">Unidade de medida: <b style="color:var(--tx)">${esc(m.um)}</b></div>
+   <div class="lbl">Onde está (sistema)</div>${m.ends.map(e=>`<div class="sm row" style="justify-content:space-between;border-bottom:1px solid var(--bd);padding:5px 0"><span>${esc(e.e)}${e.unif?` <span class="mu">· ${esc(e.unif)}</span>`:""}</span><b>${fmtQ(e.q)} ${esc(m.um)}</b></div>`).join("")}
+   ${c.t?`<div class="sm mu" style="margin-top:10px">Último cadastro: ${esc(c.u)} · ${hhmm(c.t)}</div>`:""}</div></div>
+   <div><div class="card">
+    <label class="lbl" for="cPeso">Peso por ${esc(m.um)} (kg)</label><input class="in" id="cPeso" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 12,5" value="${fmtIn(c.peso)}">
+    <div class="lbl">Medidas por ${esc(m.um)} (cm)</div><div class="grid3"><input class="in" id="cC" type="text" inputmode="decimal" autocomplete="off" placeholder="Comprimento" value="${fmtIn(c.c)}"><input class="in" id="cL" type="text" inputmode="decimal" autocomplete="off" placeholder="Largura" value="${fmtIn(c.l)}"><input class="in" id="cA" type="text" inputmode="decimal" autocomplete="off" placeholder="Altura" value="${fmtIn(c.a)}"></div>
+    <label class="lbl" for="cVol">Volume por ${esc(m.um)} (m³) <span class="mu" style="font-weight:400">· calcula sozinho pelas medidas, ou digite</span></label><input class="in" id="cVol" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 0,045" value="${fmtIn(c.vol)}">
+    <div class="sm mu" id="cTot" style="margin-top:6px"></div>
+    <div class="lbl">Fotos (até 3)</div><div class="row"><label class="btn la" style="display:inline-flex;align-items:center">📷 Tirar foto<input id="cCam" type="file" accept="image/*" capture="environment" hidden></label><label class="btn sec" style="display:inline-flex;align-items:center">Galeria<input id="cGal" type="file" accept="image/*" multiple hidden></label></div>
+    <div class="thumbs" id="cFotos"></div>
+    <label class="lbl" for="cObs">Observação</label><input class="in" id="cObs" placeholder="opcional (ex.: embalagem de 10 UN, caixa de madeira)" value="${esc(c.obs||"")}">
+    <div class="row" style="margin-top:14px"><button class="btn ok grow" id="cSalvar">Salvar cadastro</button><button class="btn sec grow" id="cProx">Salvar e próximo pendente</button></div>
+    ${S.cad[mat]?`<button class="btn sec blk" id="cApagar" style="margin-top:8px;color:var(--vm)">Apagar cadastro deste material</button>`:""}
+   </div></div></div>`;
+  const qtd=m.ends.reduce((a,e)=>a+e.q,0);
+  const calc=auto=>{const C=num($("#cC").value),L=num($("#cL").value),A=num($("#cA").value);if(auto&&C&&L&&A)$("#cVol").value=String(+(C*L*A/1e6).toFixed(6)).replace(".",",");
+    const p=num($("#cPeso").value),v=num($("#cVol").value);$("#cTot").textContent=(p!=null||v!=null)?`Estoque total no sistema: ${fmtQ(qtd)} ${m.um}`+(p!=null?` · ${fmtN(p*qtd,1)} kg`:"")+(v!=null?` · ${fmtN(v*qtd,3)} m³`:""):""};
+  ["#cC","#cL","#cA"].forEach(s=>$(s).oninput=()=>calc(true));$("#cVol").oninput=$("#cPeso").oninput=()=>calc(false);calc(false);
+  const desenha=()=>{$("#cFotos").innerHTML=fotos.map((f,k)=>`<div class="th"><img src="${f.d||URLS[f.p]||""}" alt=""><button data-rm="${k}" title="Remover">×</button></div>`).join("")||'<div class="sm mu">Nenhuma foto ainda.</div>';
+    document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{fotos.splice(+b.dataset.rm,1);desenha()})};desenha();urlsFotos(fotos.map(f=>f.p)).then(()=>{if($("#cFotos"))desenha()});
+  const addF=async e=>{const fs=[...e.target.files];e.target.value="";for(const f of fs){if(fotos.length>=3){toast("Máximo de 3 fotos");break}try{fotos.push({d:await reduzirFoto(f)})}catch(x){toast("Não consegui ler a imagem")}}desenha()};
+  $("#cCam").onchange=addF;$("#cGal").onchange=addF;
+  const salvarCad=async()=>{const r={peso:num($("#cPeso").value),c:num($("#cC").value),l:num($("#cL").value),a:num($("#cA").value),vol:num($("#cVol").value),obs:$("#cObs").value.trim()};
+    for(const [k,s] of [["peso","#cPeso"],["c","#cC"],["l","#cL"],["a","#cA"],["vol","#cVol"]])if($(s).value.trim()&&r[k]==null){toast("Número inválido");$(s).focus();return false}
+    if(r.peso==null&&r.vol==null&&!fotos.length){toast("Preencha peso, volume ou uma foto");$("#cPeso").focus();return false}
+    for(const f of fotos.filter(f=>f.d)){const path=`${mat}/${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;
+      const blob=await (await fetch(f.d)).blob();const {error}=await sb.storage.from("fotos").upload(path,blob,{contentType:"image/jpeg"});
+      if(error){toast("Não consegui enviar a foto: "+error.message);return false}URLS[path]=f.d;f.p=path;delete f.d}
+    const antes=(S.cad[mat]&&S.cad[mat].fotos)||[],sobra=antes.filter(p=>!fotos.some(f=>f.p===p));if(sobra.length)sb.storage.from("fotos").remove(sobra);
+    S.cad[mat]={...r,nf:fotos.length,fotos:fotos.map(f=>f.p),u:S.user,t:agora()};ev("cadastro_material",{mat,peso:r.peso,vol:r.vol,fotos:fotos.length});toast("Cadastro salvo: "+mat);return true};
+  $("#cSalvar").onclick=async()=>{$("#cSalvar").disabled=$("#cProx").disabled=true;const ok=await salvarCad();if(ok)ir(volta);else if($("#cSalvar"))$("#cSalvar").disabled=$("#cProx").disabled=false};
+  $("#cProx").onclick=async()=>{$("#cSalvar").disabled=$("#cProx").disabled=true;if(!await salvarCad()){$("#cSalvar").disabled=$("#cProx").disabled=false;return}const nx=MATS.find(x=>!S.cad[x.mat]&&x.mat>mat)||MATS.find(x=>!S.cad[x.mat]);ir(nx?"cad-"+nx.mat:"cad")};
+  if($("#cApagar"))$("#cApagar").onclick=()=>confirma("Apagar o cadastro (peso, volume e fotos) de "+mat+"?",()=>{const fp=(S.cad[mat]&&S.cad[mat].fotos)||[];if(fp.length)sb.storage.from("fotos").remove(fp);delete S.cad[mat];ev("cadastro_apagado",{mat});ir("cad-"+mat)});
+  $("#cVolta").onclick=()=>ir(volta);
+  if(!S.cad[mat])$("#cPeso").focus()}
+
+/* ===================== Gestão ===================== */
+let abaG="dif";
+function telaGestao(){
+  const T=Object.entries(S.tarefas),conc=T.filter(([,t])=>t.status==="concluida"),tempos=conc.map(([,t])=>minutos(t.inicio,t.fim)).filter(v=>v!=null);
+  const L=Object.entries(S.linhas),mov=L.filter(([,s])=>s.st==="mov"),difs=L.filter(([,s])=>s.st==="dif");
+  const horas=tempos.reduce((a,b)=>a+b,0)/60,linhasConc=conc.reduce((a,[id])=>a+linhasDoPar(PAR[id]).filter(l=>stLinha(l.i)).length,0);
+  const tot=D.pares.length;
+  const linhaPar=i=>D.pares.find(p=>p.a===D.linhas[i].e||p.b===D.linhas[i].e);
+  const rDif=difs.map(([i,s])=>{const l=D.linhas[i];return{Par:(linhaPar(i)||{}).id||"",Endereço:l.e,Material:l.mat,Texto:l.txt,"Qtd sistema":l.q,"Qtd contada":s.cont,"Diferença":+(s.cont-l.q).toFixed(3),UM:l.um,Depósito:l.dep,Classificação:l.cls,Unificada:l.unif,QrCode:l.qr,Motivo:s.mot,Operador:s.u,Data:hhmm(s.t)}});
+  const rMov=mov.map(([i,s])=>{const l=D.linhas[i];return{Par:l.par,Material:l.mat,Texto:l.txt,Quantidade:l.q,UM:l.um,De:l.e,Para:l.para,Unificada:l.unif,QrCode:l.qr,Operador:s.u,Data:hhmm(s.t)}});
+  const rTar=T.map(([id,t])=>{const p=PAR[id];return{Par:id,Onda:p.onda,Tipo:p.tipo,"Pallet A":p.a,"Pallet B":p.b,"Linhas":linhasDoPar(p).length,"A mover":p.mv,Status:t.status,Operador:t.op,Início:hhmm(t.inicio),Fim:hhmm(t.fim),Minutos:minutos(t.inicio,t.fim)}}).sort((a,b)=>PAR[a.Par].o-PAR[b.Par].o);
+  const ops={};conc.forEach(([id,t])=>{const o=ops[t.op]=ops[t.op]||{Operador:t.op,Tarefas:0,Minutos:0,Linhas:0};o.Tarefas++;o.Minutos+=minutos(t.inicio,t.fim)||0;o.Linhas+=linhasDoPar(PAR[id]).filter(l=>stLinha(l.i)).length});
+  const rOp=Object.values(ops).map(o=>({...o,Minutos:+o.Minutos.toFixed(1),"Linhas por hora":o.Minutos?+(o.Linhas/(o.Minutos/60)).toFixed(1):""}));
+  const tabs={dif:["Diferenças de saldo (para WMS/TM)",rDif,"diferencas_saldo"],mov:["Movimentações feitas (carga TM)",rMov,"movimentacoes"],tar:["Tarefas",rTar,"tarefas"],op:["Produtividade por operador",rOp,"produtividade"]};
+  const [tit,rows,arq]=tabs[abaG];
+  $("#app").innerHTML=`<div class="kpis">
+   <div class="kpi"><span>Tarefas concluídas</span><b>${conc.length}</b><div class="sm mu">de ${tot} (${tot?Math.round(conc.length/tot*100):0}%)</div></div>
+   <div class="kpi"><span>Em andamento</span><b>${T.filter(([,t])=>t.status==="andamento").length}</b></div>
+   <div class="kpi"><span>Linhas movidas</span><b>${mov.length}</b></div>
+   <div class="kpi"><span>Diferenças de saldo</span><b style="color:${difs.length?"var(--vm)":"var(--az)"}">${difs.length}</b></div>
+   <div class="kpi"><span>Tempo médio por tarefa</span><b>${tempos.length?(tempos.reduce((a,b)=>a+b,0)/tempos.length).toFixed(1):"–"}</b><div class="sm mu">minutos</div></div>
+   <div class="kpi"><span>Linhas por hora</span><b>${horas?(linhasConc/horas).toFixed(1):"–"}</b></div></div>
+  <div class="card"><b>Arquivos para a operação</b><div class="mu sm" style="margin:2px 0 10px">Excel com tudo o que a equipe registrou</div><div class="row"><button class="btn grow" id="xlDif" style="background:var(--vm)">⬇ Excel · Divergências de saldo (${rDif.length})</button><button class="btn grow" id="xlMov">⬇ Excel · Mudanças de endereço (${rMov.length})</button><button class="btn sec grow" id="xlCadG">⬇ Excel · Cadastro de materiais (${Object.keys(S.cad).length})</button></div></div>
+  <div class="tabs">${Object.entries(tabs).map(([k,v])=>`<button class="tab ${abaG===k?"on":""}" data-g="${k}">${v[0]} (${v[1].length})</button>`).join("")}</div>
+  <div class="card"><div class="row" style="margin-bottom:10px"><b class="grow">${tit}</b><button class="btn sec" id="btCopy" ${rows.length?"":"disabled"}>Copiar</button><button class="btn sec" id="btCsv" ${rows.length?"":"disabled"}>⬇ Excel desta tabela</button></div>
+  <div class="tw">${rows.length?`<table class="t"><tr>${Object.keys(rows[0]).map(k=>`<th>${esc(k)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${Object.values(r).map(v=>`<td>${esc(typeof v==="number"?fmtQ(v):v)}</td>`).join("")}</tr>`).join("")}</table>`:'<div class="mu sm">Nada registrado ainda.</div>'}</div></div>
+  <div class="card row"><div class="grow sm mu">${S.eventos.length} eventos registrados · plano ${esc(D.base)} · ${esc(S.user)}</div><button class="btn sec" id="btEv">⬇ Excel · Eventos</button><button class="btn sec" id="btSenha">Trocar minha senha</button><button class="btn sec" id="btAtu">Atualizar</button></div>
+  ${OP&&OP.papel==="admin"?`<div class="card"><b>Administração</b><div class="mu sm" style="margin:2px 0 10px">Carregar ou trocar o plano de arrumação (arquivo .json gerado na análise). Usuários e senhas: painel do Supabase.</div><label class="btn la" style="display:inline-flex;align-items:center">⬆ Carregar plano (.json)<input id="admPlano" type="file" accept=".json,application/json" hidden></label></div>`:""}`;
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{abaG=b.dataset.g;telaGestao()});
+  $("#btCsv").onclick=()=>baixarExcel(arq,[[tit,rows]]);$("#xlDif").onclick=()=>baixarExcel("Divergencias_de_saldo",[["Divergências de saldo",rDif]]);$("#xlCadG").onclick=()=>baixarExcel("Cadastro_de_materiais",[["Cadastro de materiais",linhasCad()]]);$("#xlMov").onclick=()=>baixarExcel("Mudancas_de_endereco",[["Mudanças de endereço",rMov]]);
+  $("#btEv").onclick=()=>baixarExcel("Eventos",[["Eventos",S.eventos.map(e=>({"Data":hhmm(e.t),"Operador":e.u,"Tipo":e.tipo,...(e.dados||{})}))]]);
+  $("#btSenha").onclick=()=>{ATUAL="senha";telaSenha("trocar")};
+  $("#btAtu").onclick=async()=>{toast("Atualizando…");await sincronizar();await carregarTudo();telaGestao();toast("Atualizado")};
+  if($("#admPlano"))$("#admPlano").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)carregarPlano(f)};
+  $("#btCopy").onclick=()=>copiar(rows);
+}
+
+/* ===================== Excel (.xlsx) sem biblioteca externa ===================== */
+const XL=(()=>{const enc=new TextEncoder();const CRC=(()=>{let c,t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+ const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+ const x=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+ const col=i=>{let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26}return s};
+ function zip(files){const parts=[],cent=[];let off=0;const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  for(const [name,txt] of files){const n=enc.encode(name),d=enc.encode(txt),c=crc(d);
+   const h=new Uint8Array([...u32(0x04034b50),20,0,0,8,0,0,0,0,0,0,...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),0,0]);
+   parts.push(h,n,d);cent.push(new Uint8Array([...u32(0x02014b50),20,0,20,0,0,8,0,0,0,0,0,0,...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(off)]),n);off+=h.length+n.length+d.length}
+  const cs=cent.reduce((a,b)=>a+b.length,0);const end=new Uint8Array([...u32(0x06054b50),0,0,0,0,...u16(files.length),...u16(files.length),...u32(cs),...u32(off),0,0]);
+  return new Blob([...parts,...cent,end],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+ function planilha(rows){const ks=[...new Set(rows.flatMap(Object.keys))];
+  const cel=(v,r,c,h)=>{const ref=col(c)+r;if(v==null||v==="")return"";if(typeof v==="number"&&isFinite(v))return`<c r="${ref}"${h?' s="1"':""}><v>${v}</v></c>`;return`<c r="${ref}" t="inlineStr"${h?' s="1"':""}><is><t xml:space="preserve">${x(v)}</t></is></c>`};
+  const lin=[`<row r="1">${ks.map((k,c)=>cel(k,1,c,1)).join("")}</row>`,...rows.map((o,i)=>`<row r="${i+2}">${ks.map((k,c)=>cel(o[k],i+2,c,0)).join("")}</row>`)];
+  const w=ks.map((k,c)=>Math.min(60,Math.max(k.length,...rows.slice(0,300).map(o=>String(o[k]??"").length))+2));
+  return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((v,i)=>`<col min="${i+1}" max="${i+1}" width="${v}" customWidth="1"/>`).join("")}</cols><sheetData>${lin.join("")}</sheetData>${rows.length?`<autoFilter ref="A1:${col(ks.length-1)}${rows.length+1}"/>`:""}</worksheet>`}
+ function arquivo(abas){/* abas: [[nome, rows], ...] */
+  const W=abas.map(([n],i)=>`<sheet name="${x(n.slice(0,31))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("");
+  const files=[["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${abas.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+   ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+   ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${W}</sheets></workbook>`],
+   ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${abas.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${abas.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+   ["xl/styles.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+   ...abas.map(([,rows],i)=>[`xl/worksheets/sheet${i+1}.xml`,planilha(rows)])];
+  return zip(files)}
+ return{arquivo}})();
+function baixarExcel(nome,abas){if(!abas.some(([,r])=>r.length))return toast("Nada registrado ainda");
+  const b=XL.arquivo(abas.map(([n,r])=>[n,r.length?r:[{"Sem registros":""}]])),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`${nome}_${new Date().toISOString().slice(0,10)}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Excel gerado: "+a.download)}
+
+function csv(rows,nome){if(!rows.length)return;const ks=[...new Set(rows.flatMap(Object.keys))];
+  const q=v=>{v=v==null?"":typeof v==="number"?String(v).replace(".",","):String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const txt="﻿"+[ks.join(";"),...rows.map(r=>ks.map(k=>q(r[k])).join(";"))].join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv;charset=utf-8"}));a.download=`${nome}_${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+let ANT="";function ir(h){ANT=ATUAL;ATUAL=h;try{history.pushState(null,"","#"+h)}catch(e){}window.scrollTo(0,0);rota()}
+window.addEventListener("popstate",()=>{try{ATUAL=decodeURIComponent(location.hash.slice(1))}catch(e){ATUAL=""}rota()});
+function confirma(msg,ok){const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;background:rgba(15,25,40,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px";
+  d.innerHTML=`<div class="card" style="max-width:380px;width:100%;margin:0"><div style="margin-bottom:14px">${esc(msg)}</div><div class="row"><button class="btn sec grow" id="cfN">Cancelar</button><button class="btn grow" id="cfS">Confirmar</button></div></div>`;
+  document.body.appendChild(d);d.querySelector("#cfN").onclick=()=>d.remove();d.querySelector("#cfS").onclick=()=>{d.remove();ok()}}
+function copiar(rows){if(!rows.length)return;const ks=[...new Set(rows.flatMap(Object.keys))];const txt=[ks.join("\t"),...rows.map(r=>ks.map(k=>{let v=r[k];v=v==null?"":typeof v==="number"?String(v).replace(".",","):String(v);return v.replace(/[\t\n]/g," ")}).join("\t"))].join("\n");
+  (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Copiado: cole no Excel (Ctrl+V)"),()=>{const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Copiado: cole no Excel (Ctrl+V)")}catch(e){toast("Não foi possível copiar")}ta.remove()})}
+/* ===================== Início ===================== */
+setInterval(async()=>{if(!OP||!D.pares.length)return;await sincronizar();try{await puxar()}catch(e){return}nuvem();
+  const a=document.activeElement,digitando=a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.value;
+  if(!digitando&&(ATUAL===""||ATUAL==="gestao"||ATUAL==="cad"))rota()},20000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")sincronizar()});
+window.addEventListener("beforeunload",e=>{if(OP&&pendentes()){sincronizar();e.preventDefault();e.returnValue=""}});
+(async()=>{
+  if(!sb)return telaAviso("Configuração pendente","Preencha o endereço e a chave pública do Supabase no arquivo <b>config.js</b> do repositório.");
+  sb.auth.onAuthStateChange(evt=>{if(evt==="PASSWORD_RECOVERY"){RECUP=true;telaSenha("recuperar")}});
+  const {data:{session}}=await sb.auth.getSession();
+  if(RECUP&&session)return telaSenha("recuperar");
+  if(!session)return telaLogin();
+  entrar()})();
+</script>
+</body>
+</html>
