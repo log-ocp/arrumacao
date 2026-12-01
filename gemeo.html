@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gêmeo Digital – Almoxarifado G1, G2 e galpão novo G3/G4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#0f1b2d;color:#1d2a3a;height:100vh;display:flex;overflow:hidden}
+aside{width:300px;flex:none;min-width:300px;background:#13233b;color:#dce6f3;padding:18px 16px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+aside h1{font-size:17px;margin:0;color:#fff}aside h1 small{display:block;font-weight:400;color:#8fa6c2;font-size:12px;margin-top:2px}
+label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8fa6c2;display:block;margin-bottom:4px}
+input,select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #2b4366;background:#0f1b2d;color:#fff;font-size:13px}
+.row{display:flex;gap:8px}.row>div{flex:1}
+.btns{display:flex;gap:6px;flex-wrap:wrap}.btns button,#fLimpar{flex:1;padding:7px 8px;border-radius:8px;border:1px solid #2b4366;background:#1b3150;color:#dce6f3;cursor:pointer;font-size:12px}
+.btns button:hover{background:#264570}
+#res{flex:1;min-height:120px;overflow:auto;border-top:1px solid #2b4366;padding-top:8px}
+.ri{display:flex;justify-content:space-between;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:12.5px}.ri:hover{background:#1f3a60}.ri b{color:#f2a65a}
+.muted{color:#8fa6c2;font-size:12px}
+main{flex:1;min-width:0;display:flex;flex-direction:column;background:#eef2f7;position:relative}
+.kpis{display:flex;gap:10px;padding:12px 14px;background:#fff;border-bottom:1px solid #dde4ee}
+.k{flex:1;padding:8px 12px;border-radius:10px;background:#f5f8fc;border:1px solid #e3e9f2}.k span{font-size:11px;color:#5b6b80;text-transform:uppercase;letter-spacing:.05em}.k b{display:block;font-size:22px;color:#13233b}
+.k.f b{color:#e8762b}
+#cena{flex:1;position:relative;min-height:0;min-width:0;overflow:hidden}
+#tip{position:absolute;display:none;background:#13233bee;color:#fff;padding:6px 9px;border-radius:7px;font-size:12px;pointer-events:none;z-index:5}
+#leg{position:absolute;left:14px;bottom:12px;background:#ffffffeb;padding:6px 10px;border-radius:8px;max-width:72%}
+#leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#det{position:absolute;right:12px;top:130px;bottom:12px;width:420px;background:#fff;border-radius:12px;box-shadow:0 10px 30px #0f1b2d33;padding:16px;overflow:auto;transform:translateX(460px);transition:transform .25s}
+#det.on{transform:none}#det h3{margin:0;font-size:18px}.dh{display:flex;justify-content:space-between;gap:8px}.dh button{border:0;background:#eef2f7;border-radius:8px;width:30px;height:30px;font-size:18px;cursor:pointer}
+.dk{display:flex;gap:8px;margin:12px 0}.dk div{flex:1;background:#f5f8fc;border-radius:8px;padding:6px 10px}.dk b{display:block;font-size:18px}.dk span{font-size:11px;color:#5b6b80}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:#5b6b80;font-weight:600;border-bottom:1px solid #e3e9f2;padding:5px 4px}td{border-bottom:1px solid #f0f3f8;padding:5px 4px;vertical-align:top}
+.vazio{padding:30px;text-align:center;color:#8fa6c2}.acoes{display:flex;gap:6px;margin-top:12px}.acoes button{flex:1;padding:8px;border-radius:8px;border:1px solid #d3dbe7;background:#f5f8fc}
+tr.m td{background:#fff3e6}tr.m td:first-child{box-shadow:inset 3px 0 #f28c28}
+
+.abas{display:flex;gap:4px;padding:8px 14px 0;background:#fff}.ab{border:0;background:#eef2f7;color:#425066;padding:8px 16px;border-radius:9px 9px 0 0;font-weight:600;cursor:pointer;font-size:13px}.ab.on{background:#13233b;color:#fff}
+.pg{display:none;flex:1;flex-direction:column;min-height:0;position:relative}.pg.on{display:flex}
+#pmix{overflow:auto;background:#eef2f7}
+.mixbar{display:flex;gap:10px;align-items:flex-end;padding:12px 14px;background:#13233b}.mixbar>div{flex:1}.mixbar select,.mixbar input{background:#0f1b2d}
+.xl{padding:9px 16px;border-radius:8px;border:0;background:#1f9e74;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap}.xl:hover{background:#178a64}
+.mixwrap{padding:14px;display:flex;flex-direction:column;gap:14px}.card{background:#fff;border-radius:12px;padding:14px 16px;border:1px solid #e3e9f2}.card h3{margin:0 0 8px;font-size:15px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.leg2{display:flex;gap:10px;font-size:12px;flex-wrap:wrap}.leg2 i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+.hg{margin:10px 0 4px;font-weight:700;color:#13233b;font-size:13px}.hr{display:flex;align-items:flex-start;gap:8px;margin:4px 0}.hl{width:92px;flex:none;font-size:11px;color:#5b6b80;padding-top:2px}
+.hs{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,11px);gap:1px;overflow-x:auto;padding-bottom:2px}
+.hc{width:11px;height:11px;border-radius:2px;background:#e6ebf2;cursor:pointer}.hc.x{background:transparent;cursor:default}.hc:hover{outline:2px solid #13233b}
+.tw{max-height:520px;overflow:auto}#mTab th{position:sticky;top:0;background:#f5f8fc;cursor:pointer;user-select:none}#mTab th.s::after{content:' ▾'}#mTab th.s.asc::after{content:' ▴'}
+#mTab td .b{display:inline-block;min-width:22px;text-align:center;border-radius:6px;padding:1px 6px;font-weight:700;color:#fff}#mTab tr{cursor:pointer}#mTab tbody tr:hover td{background:#f5f8fc}
+.tag{display:inline-block;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600;margin-top:2px}#det table{table-layout:fixed}#det td{word-break:break-word}#det th:nth-child(1){width:22%}#det th:nth-child(3){width:12%}#det th:nth-child(4){width:24%}#det th:nth-child(5){width:14%}
+table.mx td,table.mx th{text-align:center;padding:6px 8px}table.mx td:first-child,table.mx th:first-child{text-align:left}td.dg{color:#b0bac8}
+.k.v b{color:#1f7a5a}.ri .rv{margin-left:auto;margin-right:10px;color:#8fb8ff;font-size:11.5px}
+.row>div{min-width:0;display:flex;flex-direction:column;justify-content:flex-end}.row select{text-overflow:ellipsis}
+.chk{display:flex;align-items:center;gap:6px;font-size:12px}.chk input{width:auto}
+
+.cks{display:flex;flex-direction:column;gap:3px;max-height:190px;overflow:auto;background:#0f1b2d;border:1px solid #2b4366;border-radius:8px;padding:6px 8px}
+.cks label{display:flex;align-items:center;gap:7px;text-transform:none;letter-spacing:0;font-size:12.5px;color:#dce6f3;margin:0;cursor:pointer}
+.cks input{width:auto;margin:0}.cks i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.lk{display:flex;justify-content:space-between;align-items:center}.lk a{color:#8fb8ff;font-size:11px;cursor:pointer;text-transform:none;letter-spacing:0;margin-left:8px}
+.sec{border-top:1px solid #2b4366;padding-top:10px;display:flex;flex-direction:column;gap:10px}.sec>b{font-size:12px;color:#fff;letter-spacing:.04em}
+.xl2{width:100%;padding:9px;border-radius:8px;border:0;background:#1f9e74;color:#fff;font-weight:600;cursor:pointer}.xl2:hover{background:#178a64}
+.legc{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;font-size:12px}.legc b{font-weight:600;margin-right:2px}
+.legc .li{cursor:pointer;user-select:none;padding:2px 6px;border-radius:6px;border:1px solid transparent}.legc .li:hover{border-color:#c9d1dc}
+.legc .li.off{opacity:.35;text-decoration:line-through}.legc .li i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.legc .dica{color:#8fa6c2;font-size:11px}
+#p2d,#pn2d{overflow:auto;background:#eef2f7}
+.ab.nv{background:#e3f1ea;color:#1f7a5a}.ab.nv.on{background:#1f7a5a;color:#fff}
+.sec.simu{background:#0f2a24;margin:0 -16px;padding:12px 16px;border-top:1px solid #1f7a5a}.sec.simu>b{color:#7be0b3}
+.sbtn{width:100%;padding:9px;border-radius:8px;border:0;background:#1f9e74;color:#fff;font-weight:700;cursor:pointer;font-size:13px}.sbtn:hover{background:#178a64}
+.sbtn2{width:100%;padding:7px;border-radius:8px;border:1px solid #2b4366;background:#1b3150;color:#dce6f3;cursor:pointer;font-size:12px}.sbtn2:disabled{opacity:.4;cursor:default}
+#sMsg{display:none;background:#123a2f;border-left:3px solid #7be0b3;padding:6px 8px;border-radius:6px;font-size:12px;color:#dff7ec}
+#sCam{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.cam{background:#13233b;border:1px solid #2b4366;border-radius:8px;padding:6px 8px;font-size:12px}.camh{display:flex;gap:6px;align-items:center}.camh i{width:11px;height:11px;border-radius:3px;flex:none}
+.camh b{font-size:12px;color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.camb{display:flex;gap:4px;margin-top:5px}
+.camb button{flex:1;padding:3px 4px;border-radius:6px;border:1px solid #2b4366;background:#1b3150;color:#dce6f3;cursor:pointer;font-size:11px}.camb button:hover{background:#264570}.camb button.rx{color:#f3a59a}
+#cena2{flex:1;position:relative;min-height:0;min-width:0;overflow:hidden}#tip2{position:absolute;display:none;background:#13233bee;color:#fff;padding:6px 9px;border-radius:7px;font-size:12px;pointer-events:none;z-index:5}
+#leg3{position:absolute;left:14px;bottom:12px;background:#ffffffeb;padding:6px 10px;border-radius:8px;max-width:60%;display:block}
+.tb2 .tg.on{background:#1f9e74;color:#fff;border-color:#1f9e74}
+#leg3 .legt{display:block;font-weight:600;font-size:12px;cursor:pointer;color:#1f3a5f;user-select:none}
+#leg3 .legb{display:flex;gap:3px 8px;flex-wrap:wrap;align-items:center;font-size:11px;max-height:28vh;overflow:auto;margin-top:4px}
+#leg3 .legb .li{padding:1px 4px}
+.sel2{width:auto;background:#fff;color:#1d2a3a;border:1px solid #d3dbe7;border-radius:7px;padding:5px 8px;font-size:12.5px}
+.tb2{position:absolute;right:12px;top:10px;display:flex;gap:6px;align-items:center;background:#ffffffeb;padding:6px 8px;border-radius:9px;z-index:4}
+.tb2 button{border:1px solid #d3dbe7;background:#f5f8fc;border-radius:7px;padding:5px 9px;cursor:pointer;font-size:12px}.tb2 select{width:auto;background:#fff;color:#1d2a3a;border-color:#d3dbe7;padding:5px 8px}
+.tb2 label{margin:0;display:flex;gap:4px;align-items:center;text-transform:none;letter-spacing:0;color:#425066;font-size:12px}.tb2 input{width:auto}
+#det2{position:absolute;right:12px;top:130px;bottom:12px;width:420px;background:#fff;border-radius:12px;box-shadow:0 10px 30px #0f1b2d33;padding:16px;overflow:auto;transform:translateX(460px);transition:transform .25s;z-index:6}
+#det2.on{transform:none}#det2 h3{margin:0;font-size:18px}.orig{background:#e3f1ea;color:#1f5e47;padding:6px 9px;border-radius:7px;font-size:12.5px;margin-top:8px}
+.orig.res{background:#eef2f8;color:#334155}.daqui{margin-top:10px;padding:8px;border:1px dashed #9fb3cc;border-radius:8px}.daqui button{width:100%;padding:7px;border:0;border-radius:7px;background:#1f9e74;color:#fff;font-weight:700;cursor:pointer;margin-bottom:4px}.daqui .muted{font-size:11px}
+#det2 table{table-layout:fixed}#det2 td{word-break:break-word}
+.hs.h10{grid-template-rows:repeat(10,7px)}.hs.h10 .hc{width:7px;height:7px;border-radius:1px}.hc.fv{margin-right:2px}
+.hc.tun{background:repeating-linear-gradient(45deg,#fff,#fff 2px,#e3e7ee 2px,#e3e7ee 4px)!important;cursor:default}
+.li.lk{cursor:pointer}.li.lk.off{opacity:.35;text-decoration:line-through}.lkall{cursor:pointer;color:#2a78d6;font-size:12px;margin-left:6px}
+i.sw{display:inline-block;width:12px;height:12px;border-radius:3px}
+.endw{display:grid;grid-template-columns:1fr 1fr 34px;gap:6px}.endw input{min-width:0;font-size:11.5px;padding-left:7px;padding-right:3px;letter-spacing:-.2px}.endw input::-webkit-calendar-picker-indicator{display:none!important}#bEnd{display:flex;align-items:center;justify-content:center;padding:0;background:transparent;border:1px solid rgba(255,255,255,.18);border-radius:8px;color:#9fb0c8;cursor:pointer;transition:.15s}#bEnd:hover{color:#fff;border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.06)}.parb{display:grid;grid-template-columns:30px 1fr 30px;gap:6px}.parb input{min-width:0;text-align:center;font-weight:600;letter-spacing:.5px}.parb input::-webkit-calendar-picker-indicator{display:none!important}.pnav{padding:0;background:transparent;border:1px solid rgba(255,255,255,.18);border-radius:8px;color:#9fb0c8;font-size:18px;cursor:pointer}.pnav:hover{color:#fff;border-color:rgba(255,255,255,.45)}.pinf{margin-top:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px;font-size:12px;color:#dce6f3}.ph{margin-bottom:6px}.pc{float:right;color:#8fa2bd;font-size:11px}.pab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.pab>div{background:rgba(255,255,255,.04);border-radius:8px;padding:6px 8px;line-height:1.35}.pab span{display:inline-block;background:#ed7d31;color:#fff;border-radius:4px;padding:0 5px;font-weight:700;margin-right:3px}.pab small{color:#9fb0c8}.pab small b{color:#fff}.pmv{font-weight:700;margin:4px 0}.ptb{width:100%;border-collapse:collapse;max-height:220px;display:block;overflow:auto}.ptb td{border-top:1px solid rgba(255,255,255,.08);padding:4px 3px;vertical-align:top}.pm{color:#8fa2bd;font-size:10.5px}.pq{white-space:nowrap;text-align:right}.pd{font-size:10.5px;line-height:1.3}.pob{margin-top:6px;color:#f4c27a;font-size:11px}</style><style>
+@media (max-width:760px){body{flex-direction:column;height:100dvh}aside{width:100%;min-width:0;max-height:42vh;padding:12px}main{flex:1;min-height:0}}
+#carregando{position:fixed;inset:0;z-index:999;background:#0f1b2d;color:#dce6f3;display:flex;align-items:center;justify-content:center;font:15px "Segoe UI",system-ui,sans-serif;text-align:center;padding:20px}
+</style>
+</head><body>
+<aside>
+  <h1>Gêmeo Digital · Almoxarifado<small>G1 e G2 · Estaleiro Aliança · dados do Track Marine de 30/11/2026 · Ressuprimento e EPI = Livre</small></h1>
+  <div><label>Buscar material, descrição, OS, PEP ou pedido</label><input id="fBusca" placeholder="ex.: 9000000078, ELETRODO, TER0638-26"></div>
+  <div class="parw"><label>Par do plano de arrumação</label><div class="parb"><button id="pPrev" class="pnav" title="Par anterior">‹</button><input id="fPar" list="dlPar" placeholder="ex.: O1-001"><button id="pNext" class="pnav" title="Próximo par">›</button></div><div id="parInfo"></div></div>
+  <div><label>Endereço (filtra e dá zoom · até 2)</label><div class="endw"><input id="fEnd" list="dlEnd" placeholder="ex.: G1-01-25-03-03"><input id="fEnd2" list="dlEnd" placeholder="2º endereço (opcional)"><button id="bEnd" title="Ir para o(s) endereço(s)" aria-label="Ir para o endereço"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div></div>
+  <div class="row"><div><label>Centro</label><select id="fCentro"></select></div><div><label>Depósito</label><select id="fDep"></select></div></div>
+  <div><div class="lk"><label>Classificação</label><span><a id="clsTodas">todas</a><a id="clsNenhuma">nenhuma</a></span></div><div id="fCls" class="cks"></div></div>
+  <div class="row"><div><label>Área</label><select id="fGal"><option value="">Todas</option><option>G1</option><option>G2</option><option value="Sala Regrigerada (G1)">Sala Refrigerada</option><option value="EPI (G1)">Paiol de EPI</option></select></div>
+  <div><label>Parado há mais de</label><select id="fIdade"><option value="">—</option><option value="90">90 dias</option><option value="180">180 dias</option><option value="365">1 ano</option></select></div></div>
+
+  <div class="sec"><b>MISTURA POR ENDEREÇO</b>
+    <div class="row"><div><label>Analisar por</label><select id="mDim"><option value="dep">Depósito</option><option value="cls">Classificação</option></select></div>
+    <div><label>Diferentes</label><select id="mMin"><option value="1">Todos</option><option value="=1">Somente 1</option><option value="=2">Somente 2</option><option value="=3">Somente 3</option><option value="=4">Somente 4</option><option value="4">4 ou mais</option><option value="2">2 ou mais (misturados)</option></select></div></div>
+    <div class="muted" style="font-size:11.5px">Analisando por classificação, "Somente" usa as classificações marcadas acima: Obra + Livre com "Somente 2" = endereços que têm Obra e Livre juntos e nada mais.</div>
+    <div style="display:none"><label id="lTem">Contém</label><select id="mTem"></select></div>
+  </div>
+  <div class="sec simu"><b>SIMULAÇÃO NO GALPÃO NOVO (G3/G4)</b>
+    <div class="muted" id="sInfo"></div>
+    <div><label>Nome da camada (opcional)</label><input id="sNome" placeholder="em branco = descrição do filtro"></div>
+    <div class="row"><div><label>Destino</label><select id="sGalp"><option value="G3G4">G3 e G4</option><option value="G3">Só G3</option><option value="G4">Só G4</option></select></div>
+    <div><label>Começar pelo</label><select id="sRef"><option value="inicio">Início (prédio 01)</option><option value="fim">Fim</option></select></div></div>
+    <div><label>Ordem de ocupação</label><select id="sPrio"><option value="bloco">Bloco compacto (coluna a coluna, do piso ao topo)</option><option value="baixos">Andares baixos primeiro</option><option value="rua">Rua a rua (enche uma rua antes da próxima)</option></select></div>
+    <div id="sRuaW"><label>Começar na rua</label><select id="sRua"></select></div>
+    <button id="sSim" class="sbtn">▶ Simular o filtro atual</button>
+    <div id="sMsg"></div>
+    <div id="sCam"></div>
+    <label class="chk" style="text-transform:none;letter-spacing:0;color:#dce6f3"><input type="checkbox" id="sEsconder" checked> Esconder no G1/G2 o que já foi simulado</label>
+    <div class="row"><div><button id="sReset" class="sbtn2">Resetar simulação</button></div><div><button id="sExcel" class="sbtn2">⬇ Excel da simulação</button></div></div>
+    <button id="sUploadBt" class="sbtn2" title="Sobe um Excel no formato do download (abas Camadas, De-para de endereços e Reservas); substitui a simulação atual">⬆ Subir simulação salva (Excel)</button><input type="file" id="sUpload" accept=".xlsx,.xls" hidden>
+  </div>
+  <div class="row"><button id="fLimpar">Limpar filtros</button></div>
+  <button id="fExcel" class="xl2">⬇ Gerar Excel</button>
+  <div id="res"></div>
+</aside>
+<main>
+  <nav class="abas"><button class="ab on" data-pg="p3d">Visão 3D · G1/G2</button><button class="ab" data-pg="p2d">Visão 2D · G1/G2</button><button class="ab nv" id="ab3n" data-pg="pn3d">Galpão novo 3D · G3/G4</button><button class="ab nv" data-pg="pn2d">Galpão novo 2D · G3/G4</button></nav>
+  <section id="p3d" class="pg on">
+    <div class="kpis"><div class="k"><span>Posições</span><b id="kPos">–</b></div><div class="k f"><span id="kOccL">Ocupadas</span><b id="kOcc">–</b></div><div class="k"><span id="kPctL">Ocupação</span><b id="kPct">–</b></div><div class="k"><span>Linhas de estoque</span><b id="kLin">–</b></div><div class="k"><span>Materiais</span><b id="kMat">–</b></div><div class="k v"><span>Valor em estoque</span><b id="kVal">–</b></div></div>
+    <div id="cena"><div id="tip"></div><div id="leg" class="legc"></div>
+      <div class="tb2"><select id="fModo"><option value="ocupacao">Ocupação</option><option value="classificacao">Classificação</option><option value="ncls">Nº de classificações no endereço (calor)</option><option value="ndep">Nº de depósitos no endereço (calor)</option><option value="centro">Centro</option><option value="deposito">Depósito</option><option value="idade">Idade do material</option><option value="itens">Linhas na posição</option><option value="valor">Valor da posição</option><option value="abcv">Curva ABC de valor em estoque</option><option value="abcc">Curva ABC de consumo</option><option value="xyz">Curva XYZ (giro)</option></select><button data-vista="geral">Geral</button><button data-vista="G1">G1</button><button data-vista="G2">G2</button><button data-vista="corredor">Corredor</button><button id="fSuave" class="tg" title="Deixa a estrutura quase transparente para ver melhor as cores">Suavizar</button><label><input type="checkbox" id="fTelhado"> telhado</label></div></div>
+    <div id="det"></div>
+  </section>
+  <section id="p2d" class="pg">
+    <div class="kpis"><div class="k"><span id="mOccL">Endereços ocupados</span><b id="mOcc">–</b></div><div class="k f"><span id="kMixL">Com 2+ depósitos</span><b id="mMix">–</b></div><div class="k"><span>% misturados</span><b id="mPct">–</b></div><div class="k"><span>Máximo num endereço</span><b id="mMax">–</b></div><div class="k"><span>Média por endereço</span><b id="mMed">–</b></div><div class="k v"><span>Valor no filtro</span><b id="mVal">–</b></div></div>
+    <div class="mixwrap">
+      <div class="card"><div class="ch"><h3 id="hMix">Planta 2D</h3><select id="fModo2" class="sel2"><option value="ocupacao">Ocupação</option><option value="classificacao">Classificação</option><option value="ncls">Nº de classificações no endereço (calor)</option><option value="ndep">Nº de depósitos no endereço (calor)</option><option value="centro">Centro</option><option value="deposito">Depósito</option><option value="idade">Idade do material</option><option value="itens">Linhas na posição</option><option value="valor">Valor da posição</option><option value="abcv">Curva ABC de valor em estoque</option><option value="abcc">Curva ABC de consumo</option><option value="xyz">Curva XYZ (giro)</option></select></div><div id="leg2" class="legc" style="margin:2px 0 8px"></div><div class="muted" style="margin:0 0 8px">Cada quadrado é um apartamento, com o andar 4 em cima e o 1 embaixo, ao longo da rua. Clique para abrir no 3D.</div><div id="mHeat"></div></div>
+      <div class="card" id="mCombo"><div class="ch"><h3>Com o que cada classificação está misturada</h3></div><div class="muted" style="margin:-4px 0 8px">Linha = a classificação; coluna = com qual outra ela divide o endereço. Quanto mais vermelho, maior a parte dos endereços dela que têm a outra junto.</div><div id="mComboT" class="tw"></div></div>
+      <div class="card"><div class="ch"><h3>Endereços</h3><span class="muted" id="mCount"></span></div><div class="tw"><table id="mTab"><thead><tr>
+        <th data-k="e">Endereço</th><th data-k="g">Área</th><th data-k="rua">Rua</th><th data-k="pr">Prédio</th><th data-k="an">Andar</th><th data-k="ap">Apto</th><th data-k="n" id="thN">Nº dep.</th><th data-k="clss">Classificações (linhas)</th><th data-k="deps">Depósitos</th><th data-k="cens">Centros</th><th data-k="lin">Linhas</th><th data-k="mats">Materiais</th><th data-k="qtd">Qtd</th><th data-k="val">Valor</th><th data-k="abcv">ABC valor</th>
+      </tr></thead><tbody></tbody></table></div></div>
+    </div>
+  </section>
+  <section id="pn3d" class="pg">
+    <div class="kpis"><div class="k"><span>Posições G3/G4</span><b id="nPos">–</b></div><div class="k f"><span>Ocupadas na simulação</span><b id="nOcc">–</b></div><div class="k"><span>Ocupação</span><b id="nPct">–</b></div><div class="k"><span>G3 / G4</span><b id="nG">–</b></div><div class="k"><span>Livres</span><b id="nLiv">–</b></div><div class="k v"><span>Valor simulado</span><b id="nVal">–</b></div></div>
+    <div id="cena2"><div id="tip2"></div><div id="leg3" class="legc"></div>
+      <div class="tb2"><select id="nModo"><option value="camada">Colorir por camada</option><option value="classificacao">Classificação</option><option value="ncls">Nº de classificações (calor)</option><option value="ndep">Nº de depósitos (calor)</option><option value="valor">Valor da posição</option><option value="abcc">Curva ABC de consumo</option><option value="xyz">Curva XYZ</option><option value="idade">Idade do material</option></select>
+      <button data-vista2="geral">Geral</button><button data-vista2="G3">G3</button><button data-vista2="G4">G4</button><button data-vista2="corredor">Corredor</button><button data-vista2="tunel">Túnel</button><button id="nSuave" class="tg" title="Deixa a estrutura quase transparente para ver melhor as cores">Suavizar</button><label><input type="checkbox" id="nTelhado"> telhado</label></div></div>
+    <div id="det2"></div>
+  </section>
+  <section id="pn2d" class="pg">
+    <div class="mixwrap">
+      <div class="card"><div class="ch"><h3>Planta 2D do galpão novo</h3></div><div id="leg4" class="legc" style="margin:2px 0 8px"></div><div class="muted" style="margin:0 0 8px">Cada quadrado é um apartamento: 10 andares (o 10 em cima) e 3 apartamentos por prédio, ao longo da rua, do prédio 01 (início) até as docas (fim). Clique para abrir no 3D.</div><div id="nHeat"></div></div>
+      <div class="card"><div class="ch"><h3>Classificação por rua depois da simulação</h3><span class="muted">todas as camadas juntas · posições</span></div><div id="nClsT" class="tw"></div></div>
+      <div class="card"><div class="ch"><h3>Camadas simuladas</h3></div><div id="nCamT" class="tw"></div></div>
+    </div>
+  </section>
+</main>
+<div id="carregando">Carregando o gêmeo digital…</div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+/* Dados e modelo 3D ficam na pasta privada "gemeo" do Supabase: só abre com login de operador. */
+(async()=>{const box=document.getElementById("carregando"),msg=h=>box.innerHTML=h;
+  try{const C=window.TM_CONFIG,sb=supabase.createClient(C.url,C.chave);
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session)return msg('Entre pelo app de arrumação para ver o gêmeo.<br><br><a style="color:#f2a65a" href="./">Abrir o app</a>');
+    const arqs=[["meta","application/json"],["meta2","application/json"],["glb2","text/plain"],["pares","application/json"],["dados","application/json"],["glb","text/plain"]];
+    let n=0;const txt=await Promise.all(arqs.map(async([id])=>{const {data,error}=await sb.storage.from("gemeo").download(id+".gz");if(error)throw new Error(id+": "+error.message);
+      const t=await new Response(data.stream().pipeThrough(new DecompressionStream("gzip"))).text();msg(`Carregando o gêmeo digital… ${++n}/${arqs.length}`);return t}));
+    arqs.forEach(([id,type],k)=>{const s=document.createElement("script");s.type=type;s.id=id;s.textContent=txt[k];document.body.appendChild(s)});
+    const b=document.createElement("script");b.src="gemeo.js?v=1";b.onload=()=>box.remove();b.onerror=()=>msg("Não consegui abrir o código do gêmeo.");document.body.appendChild(b)}
+  catch(e){console.warn(e);msg("Não consegui carregar o gêmeo: "+(e.message||e))}})();
+</script>
+
+</body></html>
