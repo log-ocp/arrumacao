@@ -55,6 +55,11 @@ input.in:focus{outline:2px solid var(--az2);border-color:var(--az2)}
 .ln .acts .btn{flex:none!important;width:auto!important;min-height:38px!important;padding:8px 26px!important;font-size:14px!important;border-radius:8px}
 .sug{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}.sug button{border:1px solid var(--bd);background:#fff;border-radius:8px;padding:5px 8px;font-size:12px;cursor:pointer;text-align:left}
 .sug button b{display:block;font-size:12.5px}.terreo{display:inline-block;font-size:11px;font-weight:700;color:#0b6b3a;background:#dff3e7;border-radius:6px;padding:1px 6px;margin-left:4px}
+.dup{display:inline-block;font-size:11px;font-weight:700;color:#9a3412;background:#ffedd5;border:1px solid #fdba74;border-radius:6px;padding:1px 6px;margin-left:4px}
+.alerta{background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;border-radius:10px;padding:8px 10px;font-size:13px;margin:0 0 8px}
+.aviso{grid-column:1/-1;font-size:12.5px;border-radius:8px;padding:6px 8px}.aviso.ok{background:#ecfdf3;color:#0b6b3a}.aviso.no{background:#fff7ed;color:#9a3412;border:1px solid #fdba74}.aviso.mu{background:#f1f5f9;color:#475569}
+.filtros{padding:10px 12px}.filtros .lb{font-size:11.5px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.03em;margin:8px 0 4px}.filtros .tabs{margin:0;flex-wrap:wrap;overflow:visible}.filtros .tab{padding:7px 12px;min-height:0}
+.filtros .mini,.acts2 .mini{flex:none!important;width:auto!important;min-height:0!important;white-space:nowrap;display:inline-block!important;background:none!important;border:0!important;padding:6px 0!important;font-weight:500!important;font-size:13px!important}
 .chk{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 8px;cursor:pointer}.chk input{width:18px;height:18px}
 .sticky{position:sticky;top:58px;z-index:10}
 .scan{display:flex;gap:8px}
@@ -238,35 +243,63 @@ function sugestoes(l,max){const st=p=>stTarefa(p.id);
   return palletsFinais().filter(c=>c.e!==l.e&&c.cls===l.cls&&ehTerreo(c.e)).map(c=>({...c,d:distEnd(l.e,c.e),s:st(c.par)}))
    .sort((a,b)=>(a.s==="concluida"?0:1)-(b.s==="concluida"?0:1)||a.d-b.d).slice(0,max||6)}
 
+const ruaDe=e=>String(e||"").split("-").slice(0,2).join("-");    /* G1-01-25-01-02 → G1-01 */
+const nomeRua=r=>{const [g,n]=r.split("-");return `${g} · Rua ${n}`};
+/* mesmo material com mais de uma classificação no mesmo endereço */
+function duplicados(e){const m={};(LIN_E[e]||[]).forEach(l=>{(m[l.mat]=m[l.mat]||new Set()).add(l.cls)});const r={};Object.entries(m).forEach(([k,s])=>{if(s.size>1)r[k]=[...s]});return r}
+/* o que tem no pallet de destino: plano + o que já foi colocado lá pelo app */
+function composicao(e){const c=new Set((LIN_E[e]||[]).map(l=>l.cls));
+  Object.entries(S.linhas).forEach(([i,s])=>(s.dest||[]).forEach(d=>{if(d.e===e&&!d.fica&&D.linhas[i])c.add(D.linhas[i].cls)}));return [...c].filter(Boolean)}
+function auditaDestino(l,e){const av=[],comp=composicao(e),fin=palletsFinais().find(x=>x.e===e);
+  if(!comp.length&&!fin)return {nivel:"mu",txt:["Endereço sem informação no plano: não dá para conferir a classificação. Confira a etiqueta do pallet."]};
+  const outras=comp.filter(c=>c!==l.cls);
+  if(fin&&fin.cls===l.cls){const sp=stTarefa(fin.par.id);
+    return {nivel:"ok",txt:[`No plano, esse pallet vai ficar <b>${esc(l.cls)}</b> (${esc(fin.par.id)}): combina com o material.${outras.length&&sp!=="concluida"?` Hoje ainda tem ${comp.map(esc).join(" e ")}; a tarefa dele está ${sp==="andamento"?"em andamento":"pendente"}.`:""}`]}}
+  if(fin&&fin.cls!==l.cls)av.push(`No plano, esse pallet vai ficar <b>${esc(fin.cls)}</b> (${esc(fin.par.id)}) e o material é <b>${esc(l.cls)}</b>.`);
+  if(comp.length>1)av.push(`Esse pallet tem materiais de <b>${comp.map(esc).join(" e ")}</b>.`);
+  else if(outras.length)av.push(`Esse pallet tem só <b>${esc(outras[0])}</b>.`);
+  return av.length?{nivel:"no",txt:av}:{nivel:"ok",txt:[`Pallet ${fin?"vai ficar":"tem só"} <b>${esc(l.cls)}</b>: combina com o material.`]}}
+
 /* ===================== Lista de tarefas ===================== */
-let filtro={onda:"todas",st:"abertas",q:"",terreo:false,cls:""};
+let filtro=Object.assign({onda:"todas",st:"abertas",q:"",terreo:false,cls:"",ruas:[]},(()=>{try{return JSON.parse(localStorage.getItem("tm_filtro"))||{}}catch(e){return {}}})());
+const guardaFiltro=()=>{try{localStorage.setItem("tm_filtro",JSON.stringify(filtro))}catch(e){}};
+/* filtro de equipe (onda, rua, térreo, classificação): vale para a lista, para "Próxima" e para a tarefa seguinte ao concluir */
+function passaFiltro(p){return (filtro.onda==="todas"||p.onda==filtro.onda)
+  &&(!filtro.ruas.length||[p.a,p.b].some(e=>e&&filtro.ruas.includes(ruaDe(e))))
+  &&(!filtro.terreo&&!filtro.cls||[[p.a,p.fa],[p.b,p.fb]].some(([e,c])=>e&&(!filtro.terreo||ehTerreo(e))&&(!filtro.cls||c===filtro.cls)))}
 function telaLista(){
   if(!D.pares.length){$("#app").innerHTML=`<div class="card"><b style="font-size:17px">Nenhum plano carregado</b><div class="mu sm" style="margin:4px 0 12px">Carregue o arquivo do plano de arrumação (.json) para as tarefas aparecerem aqui para toda a equipe.</div>${OP&&OP.papel==="admin"?`<label class="btn la" style="display:inline-flex;align-items:center">⬆ Carregar plano (.json)<input id="admPlano2" type="file" accept=".json,application/json" hidden></label>`:'<div class="mu">Fale com o administrador.</div>'}</div>`;
     if($("#admPlano2"))$("#admPlano2").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)carregarPlano(f)};return}
   const tot=D.pares.length,conc=D.pares.filter(p=>stTarefa(p.id)==="concluida").length;
-  const ps=D.pares.filter(p=>(filtro.onda==="todas"||p.onda==filtro.onda)&&(filtro.st==="todas"||(filtro.st==="abertas"?stTarefa(p.id)!=="concluida":stTarefa(p.id)==="concluida"))&&(!filtro.q||(p.id+" "+p.a+" "+p.b).toUpperCase().includes(filtro.q.toUpperCase()))
-    &&(!filtro.terreo&&!filtro.cls||[[p.a,p.fa],[p.b,p.fb]].some(([e,c])=>e&&(!filtro.terreo||ehTerreo(e))&&(!filtro.cls||c===filtro.cls))));
+  guardaFiltro();
+  const ps=D.pares.filter(p=>passaFiltro(p)&&(filtro.st==="todas"||(filtro.st==="abertas"?stTarefa(p.id)!=="concluida":stTarefa(p.id)==="concluida"))&&(!filtro.q||(p.id+" "+p.a+" "+p.b).toUpperCase().includes(filtro.q.toUpperCase())));
+  const ruas=[...new Set(D.pares.flatMap(p=>[p.a,p.b]).filter(Boolean).map(ruaDe))].sort();
+  const nFil=(filtro.onda!=="todas")+(filtro.ruas.length>0)+filtro.terreo+(!!filtro.cls);
   const clsLista=[...new Set(D.pares.flatMap(p=>[p.fa,p.fb]).filter(c=>c&&COR[c]))];
-  const prox=D.pares.find(p=>stTarefa(p.id)==="andamento"&&S.tarefas[p.id].op===S.user)||D.pares.find(p=>stTarefa(p.id)==="pendente");
+  const prox=D.pares.find(p=>stTarefa(p.id)==="andamento"&&S.tarefas[p.id].op===S.user)||D.pares.find(p=>passaFiltro(p)&&stTarefa(p.id)==="pendente");
   $("#app").innerHTML=`
   <div class="ban">Plano: ${esc(D.base||"—")} · quantidades sem valores · registros salvos na nuvem para toda a equipe.</div>
-  <div class="card"><div class="row"><div class="grow"><b>Plano de arrumação G1/G2</b><div class="mu sm">${conc} de ${tot} tarefas concluídas</div></div>
+  <div class="card"><div class="row"><div class="grow"><b>Plano de arrumação G1/G2</b><div class="mu sm">${conc} de ${tot} tarefas concluídas${nFil?` · <b style="color:var(--az)">filtro da equipe: ${D.pares.filter(passaFiltro).filter(p=>stTarefa(p.id)!=="concluida").length} abertas</b>`:""}</div></div>
   ${prox?`<button class="btn la" id="btProx">${stTarefa(prox.id)==="andamento"?"Continuar":"Próxima"}: ${esc(prox.id)}</button>`:""}</div>
   <div class="progress" style="margin-top:10px"><i style="width:${tot?conc/tot*100:0}%"></i></div></div>
-  <div class="tabs">${["todas",1,2,3].map(o=>`<button class="tab ${filtro.onda==o?"on":""}" data-o="${o}">${o==="todas"?"Todas as ondas":"Onda "+o}</button>`).join("")}
-  ${["abertas","concluidas","todas"].map(s=>`<button class="tab ${filtro.st===s?"on":""}" data-s="${s}">${{abertas:"Abertas",concluidas:"Concluídas",todas:"Todas"}[s]}</button>`).join("")}</div>
-  <div class="row" style="gap:8px;margin-bottom:8px;flex-wrap:wrap"><label class="chk" style="margin:0"><input type="checkbox" id="fTer" ${filtro.terreo?"checked":""}>Só pallets no térreo (andar 01)</label>
-   <select class="in" id="fCls" style="width:auto;min-width:190px;padding:8px"><option value="">Qualquer classificação final</option>${clsLista.map(c=>`<option ${filtro.cls===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
+  <div class="card filtros"><div class="row"><b>Filtros da equipe</b><span class="grow"></span>${nFil?`<button class="mini" id="fLimpa">Limpar filtros</button>`:""}</div>
+  <div class="lb">Rua</div><div class="tabs"><button class="tab ${!filtro.ruas.length?"on":""}" data-r="">Todas</button>${ruas.map(r=>`<button class="tab ${filtro.ruas.includes(r)?"on":""}" data-r="${esc(r)}">${esc(nomeRua(r))}</button>`).join("")}</div>
+  <div class="lb">Onda</div><div class="tabs">${["todas",1,2,3].map(o=>`<button class="tab ${filtro.onda==o?"on":""}" data-o="${o}">${o==="todas"?"Todas":"Onda "+o}</button>`).join("")}</div>
+  <div class="lb">Situação</div><div class="tabs">${["abertas","concluidas","todas"].map(s=>`<button class="tab ${filtro.st===s?"on":""}" data-s="${s}">${{abertas:"Abertas",concluidas:"Concluídas",todas:"Todas"}[s]}</button>`).join("")}</div>
+  <div class="lb">Onde colocar o que não coube</div><div class="row" style="gap:10px;flex-wrap:wrap"><label class="chk" style="margin:0"><input type="checkbox" id="fTer" ${filtro.terreo?"checked":""}>Só pallets no térreo (andar 01)</label>
+   <select class="in" id="fCls" style="width:auto;min-width:190px;padding:8px"><option value="">Qualquer classificação final</option>${clsLista.map(c=>`<option ${filtro.cls===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div></div>
   ${filtro.terreo||filtro.cls?`<div class="sm mu" style="margin:-2px 0 8px">Mostrando tarefas com pallet ${filtro.terreo?"no térreo ":""}${filtro.cls?"que vai ficar <b>"+esc(filtro.cls)+"</b>":""}. Bom para achar onde colocar o que não coube.</div>`:""}
   <input class="in" id="fq" placeholder="Buscar par ou endereço" value="${esc(filtro.q)}" style="margin-bottom:10px">
   <div class="card list" style="padding:0">${ps.slice(0,300).map(p=>`<div class="it" role="button" tabindex="0" data-p="${esc(p.id)}"><div class="ord">${p.o}</div>
   <div class="grow"><div class="row"><b>${esc(p.id)}</b><span class="mu sm">${esc(p.tipo)}${p.onde?" · "+esc(p.onde):""}</span></div>
-  <div class="sm">${esc(p.a)}${ehTerreo(p.a)?'<span class="terreo">térreo</span>':""} <span class="mu">fica ${esc(p.fa)}</span>${p.b?` ⇄ ${esc(p.b)}${ehTerreo(p.b)?'<span class="terreo">térreo</span>':""} <span class="mu">fica ${esc(p.fb)}</span>`:""}</div><div class="sm mu">${p.mv} linha${p.mv>1?"s":""} a mover</div></div>${pillSt(stTarefa(p.id))}</div>`).join("")||'<div class="it mu">Nenhuma tarefa neste filtro.</div>'}</div>`;
+  <div class="sm">${esc(p.a)}${ehTerreo(p.a)?'<span class="terreo">térreo</span>':""} <span class="mu">fica ${esc(p.fa)}</span>${p.b?` ⇄ ${esc(p.b)}${ehTerreo(p.b)?'<span class="terreo">térreo</span>':""} <span class="mu">fica ${esc(p.fb)}</span>`:""}</div><div class="sm mu">${p.mv} linha${p.mv>1?"s":""} a mover${(()=>{const n=[p.a,p.b].filter(Boolean).reduce((a,e)=>a+Object.keys(duplicados(e)).length,0);return n?` <span class="dup">! ${n} material${n>1?"is":""} com 2 classificações</span>`:""})()}</div></div>${pillSt(stTarefa(p.id))}</div>`).join("")||'<div class="it mu">Nenhuma tarefa neste filtro.</div>'}</div>`;
   document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{filtro.onda=b.dataset.o==="todas"?"todas":+b.dataset.o;telaLista()});
   document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{filtro.st=b.dataset.s;telaLista()});
   document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>ir("par-"+b.dataset.p));
   $("#fq").oninput=e=>{filtro.q=e.target.value;const c=e.target.selectionStart;telaLista();$("#fq").focus();$("#fq").setSelectionRange(c,c)};
   if(prox)$("#btProx").onclick=()=>ir("par-"+prox.id);
+  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const r=b.dataset.r;if(!r)filtro.ruas=[];else filtro.ruas=filtro.ruas.includes(r)?filtro.ruas.filter(x=>x!==r):[...filtro.ruas,r];telaLista()});
+  if($("#fLimpa"))$("#fLimpa").onclick=()=>{Object.assign(filtro,{onda:"todas",ruas:[],terreo:false,cls:""});telaLista()};
   $("#fTer").onchange=e=>{filtro.terreo=e.target.checked;telaLista()};$("#fCls").onchange=e=>{filtro.cls=e.target.value;telaLista()};
 }
 
@@ -288,13 +321,15 @@ function telaPar(id){const p=PAR[id];if(!p){ir("");return}
    <div>${st==="andamento"?`<div class="card sticky"><div class="scan"><input class="in" id="scan" placeholder="Bipe a unificada, o QR ou o material" autocomplete="off"><button class="btn sec" id="btScan">OK</button></div></div>`:""}
    <label class="chk"><input type="checkbox" id="chFica" ${mostrarFica?"checked":""}>Mostrar o que fica no pallet</label>
    ${[p.a,p.b].filter(Boolean).map((e,k)=>{const L=LIN_E[e]||[],nm=L.filter(l=>l.par).length,nf=L.length-nm,vis=L.filter(visivel);
-     return `<div class="card"><div class="row" style="margin-bottom:8px"><span class="tag">${k?"B":"A"}</span><b>${esc(e)}</b>${ehTerreo(e)?'<span class="terreo">térreo</span>':""}<span class="mu sm">${nm} a mover · ${nf} fica${nf!==1?"m":""}</span></div>${vis.map(l=>linhaHTML(l,st)).join("")||'<div class="mu sm">Nada a mover deste pallet.</div>'}${!mostrarFica&&nf?`<div class="sm mu" style="margin-top:6px">${L.length-vis.length} linha${L.length-vis.length!==1?"s":""} que fica${L.length-vis.length!==1?"m":""} no pallet ocultas</div>`:""}</div>`}).join("")}
+     const dp=duplicados(e),nd=Object.keys(dp).length;
+     return `<div class="card"><div class="row" style="margin-bottom:8px"><span class="tag">${k?"B":"A"}</span><b>${esc(e)}</b>${ehTerreo(e)?'<span class="terreo">térreo</span>':""}<span class="mu sm">${nm} a mover · ${nf} fica${nf!==1?"m":""}</span></div>
+     ${nd?`<div class="alerta"><b>! ${nd===1?"Material":"Materiais"} com 2 classificações neste pallet:</b> ${Object.entries(dp).map(([m,c])=>`${esc(m)} (${c.map(esc).join(" e ")})`).join("; ")}. Separe pela <b>etiqueta</b>: confira a unificada/QR da linha antes de mover e, no bipe, leia a etiqueta, não o código do material.</div>`:""}${vis.map(l=>linhaHTML(l,st)).join("")||'<div class="mu sm">Nada a mover deste pallet.</div>'}${!mostrarFica&&nf?`<div class="sm mu" style="margin-top:6px">${L.length-vis.length} linha${L.length-vis.length!==1?"s":""} que fica${L.length-vis.length!==1?"m":""} no pallet ocultas</div>`:""}</div>`}).join("")}
    </div></div>`;
   $("#btVoltar").onclick=()=>ir("");
   if($("#btIni"))$("#btIni").onclick=async()=>{const go=()=>{S.tarefas[id]={status:"andamento",inicio:agora(),op:S.user};ev("inicio_tarefa",{par:id});rota();setTimeout(()=>$("#scan")&&$("#scan").focus(),50)};
     const {data}=await sb.from("tarefas").select("*").eq("par_id",id).maybeSingle();
     if(data&&data.status&&data.status!=="pendente"&&data.op&&data.op!==S.user){S.tarefas[id]=valor(data,COLS.tarefas[2]);SNAP.tarefas[id]=JSON.stringify(S.tarefas[id]);confirma(`${data.op} já ${data.status==="concluida"?"concluiu":"iniciou"} esta tarefa. Assumir mesmo assim?`,go)}else go()};
-  if($("#btFim"))$("#btFim").onclick=()=>{const falta=lm.length-lm.filter(l=>stLinha(l.i)).length;const fim=()=>{Object.assign(S.tarefas[id],{status:"concluida",fim:agora()});ev("fim_tarefa",{par:id,pendentes:falta});toast("Tarefa concluída");const nx=D.pares.find(q=>q.o>p.o&&stTarefa(q.id)!=="concluida");ir(nx?"par-"+nx.id:"")};falta?confirma(`${falta} linha(s) a mover sem registro. Concluir mesmo assim?`,fim):fim()};
+  if($("#btFim"))$("#btFim").onclick=()=>{const falta=lm.length-lm.filter(l=>stLinha(l.i)).length;const fim=()=>{Object.assign(S.tarefas[id],{status:"concluida",fim:agora()});ev("fim_tarefa",{par:id,pendentes:falta});toast("Tarefa concluída");const nx=D.pares.find(q=>q.o>p.o&&passaFiltro(q)&&stTarefa(q.id)!=="concluida");ir(nx?"par-"+nx.id:"")};falta?confirma(`${falta} linha(s) a mover sem registro. Concluir mesmo assim?`,fim):fim()};
   if($("#btReabrir"))$("#btReabrir").onclick=()=>{S.tarefas[id].status="andamento";delete S.tarefas[id].fim;ev("reabrir_tarefa",{par:id});rota()};
   if($("#scan")){const f=()=>{bipar(p,$("#scan").value);$("#scan").value="";$("#scan").focus()};$("#scan").onkeydown=e=>{if(e.key==="Enter")f()};$("#btScan").onclick=f;$("#scan").focus()}
   document.querySelectorAll("[data-ac]").forEach(b=>b.onclick=()=>acao(+b.dataset.i,b.dataset.ac,p));
@@ -305,9 +340,10 @@ let mostrarFica=false;
 function linhaHTML(l,st){const s=S.linhas[l.i]||{},ed=st==="andamento";
   const mv=l.par?`<div class="sm" style="margin-top:4px;color:#b45309"><b>Mover →</b> ${esc(l.para)}</div>`:`<div class="sm mu" style="margin-top:4px">Fica neste pallet</div>`;
   const dd=s.dest||[],movq=dd.reduce((a,d)=>a+(+d.q||0),0),rest=+(l.q-movq).toFixed(6);
-  const destHTML=dd.length?`<div class="sm" style="margin-top:4px">${dd.map(d=>`<div style="color:${d.fica?"var(--mu)":(d.e===l.para?"var(--vd)":"#8a4b00")}">${d.fica?"• fica aqui":"→ "+esc(d.e)}: <b>${fmtQ(d.q)} ${esc(l.um)}</b>${!d.fica&&d.e!==l.para?' <span class="pill e">fora do plano</span>':""} · ${esc(d.u)} ${hhmm(d.t)}</div>`).join("")}${s.st==="parc"?`<div style="color:#b45309"><b>Falta destinar: ${fmtQ(rest)} ${esc(l.um)}</b></div>`:""}</div>`:"";
+  const destHTML=dd.length?`<div class="sm" style="margin-top:4px">${dd.map(d=>`<div style="color:${d.fica?"var(--mu)":(d.e===l.para?"var(--vd)":"#8a4b00")}">${d.fica?"• fica aqui":"→ "+esc(d.e)}: <b>${fmtQ(d.q)} ${esc(l.um)}</b>${!d.fica&&d.e!==l.para?' <span class="pill e">fora do plano</span>':""} · ${esc(d.u)} ${hhmm(d.t)}${d.aviso?`<div style="color:#9a3412">⚠ ${esc(d.aviso)}</div>`:""}</div>`).join("")}${s.st==="parc"?`<div style="color:#b45309"><b>Falta destinar: ${fmtQ(rest)} ${esc(l.um)}</b></div>`:""}</div>`:"";
   const stt=dd.length?destHTML:s.st==="mov"?`<div class="sm" style="color:var(--vd);margin-top:4px">✓ movido · ${esc(s.u)} ${hhmm(s.t)}</div>`:s.st==="ok"?`<div class="sm" style="color:var(--vd);margin-top:4px">✓ feito · ${esc(s.u)} ${hhmm(s.t)}</div>`:s.st==="mant"?`<div class="sm" style="color:#475569;margin-top:4px">↺ mantido no endereço (não movido) · ${esc(s.u)} ${hhmm(s.t)}</div>`:s.st==="dif"?`<div class="sm" style="color:var(--vm);margin-top:4px">Divergência relatada: viu ${fmtQ(s.cont)} (${s.cont-l.q>0?"+":""}${fmtQ(s.cont-l.q)}) · ${esc(s.mot)} · ${esc(s.u)}</div>`:"";
-  return `<div class="ln ${l.par?"mv":""} ${s.st?"st-"+s.st:""}" id="ln${l.i}"><div class="top"><div><b>${esc(l.mat)}</b> ${clsTag(l.cls)}<div class="sm">${esc(l.txt)}</div><div class="sm mu">${esc(l.dep)}${l.unif?" · "+esc(l.unif):""}</div><button class="cadlink" data-cad="${esc(l.mat)}">${S.cad[l.mat]?"✓ peso, volume e foto":"+ peso, volume e foto"}</button></div><div class="q">${fmtQ(l.q)} <span class="sm mu">${esc(l.um)}</span></div></div>${mv}${stt}
+  const dupl=(duplicados(l.e)[l.mat]||[]).length>1;
+  return `<div class="ln ${l.par?"mv":""} ${s.st?"st-"+s.st:""}" id="ln${l.i}"><div class="top"><div><b>${esc(l.mat)}</b> ${clsTag(l.cls)}${dupl?'<span class="dup">! 2 classificações</span>':""}<div class="sm">${esc(l.txt)}</div><div class="sm ${dupl?"":"mu"}">${esc(l.dep)}${l.unif?" · "+(dupl?"<b>etiqueta "+esc(l.unif)+"</b>":esc(l.unif)):""}${dupl&&l.qr&&!l.unif?" · <b>QR "+esc(l.qr)+"</b>":""}</div><button class="cadlink" data-cad="${esc(l.mat)}">${S.cad[l.mat]?"✓ peso, volume e foto":"+ peso, volume e foto"}</button></div><div class="q">${fmtQ(l.q)} <span class="sm mu">${esc(l.um)}</span></div></div>${mv}${stt}
   ${ed?`<div class="acts">${s.st==="parc"?`${l.par?`<button class="btn ok" data-ac="mov" data-i="${l.i}">Resto → ${esc(l.para)}</button>`:`<button class="btn ok" data-ac="fica" data-i="${l.i}">Resto fica aqui</button>`}<button class="btn sec" data-ac="desfazer" data-i="${l.i}">Desfazer</button></div><div class="acts2"><button class="mini" data-ac="outro" data-i="${l.i}">Outro endereço</button>`:s.st?`<button class="btn sec" data-ac="desfazer" data-i="${l.i}">Desfazer</button>`:`<button class="btn ok" data-ac="${l.par?"mov":"ok"}" data-i="${l.i}">${l.par?"Movido":"Feito"}</button></div><div class="acts2"><button class="mini" data-ac="outro" data-i="${l.i}">Outro endereço</button>${l.par?`<button class="mini cz" data-ac="mant" data-i="${l.i}">Manter endereço</button>`:""}<button class="mini vm" data-ac="dif" data-i="${l.i}">Relatar divergência</button>`}</div><div id="db${l.i}"></div>`:""}</div>`}
 function acao(i,ac,p){const l=D.linhas[i];
   if(ac==="desfazer"){delete S.linhas[i];ev("desfazer",{par:p.id,linha:i});return rota()}
@@ -316,19 +352,26 @@ function acao(i,ac,p){const l=D.linhas[i];
   if(ac==="mant"){S.linhas[i]={st:"mant",u:S.user,t:agora()};ev("mantido_no_endereco",{par:p.id,linha:i,mat:l.mat,q:l.q,end:l.e,planejado:l.para});toast(`${l.mat}: mantido em ${l.e}`);return rota()}
   if(ac==="ok"||ac==="mov"){S.linhas[i]={st:ac,u:S.user,t:agora()};ev(ac==="mov"?"movido":"feito",{par:p.id,linha:i,mat:l.mat,q:l.q,de:l.e,para:l.para||l.e});return rota()}
   if(ac==="outro"){const box=$("#db"+i);
-    box.innerHTML=`<div class="difbox"><input class="in" id="oe${i}" list="dlEnds" autocomplete="off" placeholder="Bipe ou digite o endereço (ex.: G1-01-25-04-03)" style="grid-column:1/-1"><input class="in" id="oq${i}" type="text" inputmode="decimal" value="${fmtQ(rest)}" placeholder="Quantidade"><div class="sm mu" style="align-self:center">de ${fmtQ(rest)} ${esc(l.um)} ${dd.length?"restantes":"na linha"}</div><button class="btn la" id="os${i}" style="grid-column:1/-1">Registrar no outro endereço</button>${(()=>{const sg=sugestoes(l,6);return sg.length?`<div class="sm mu" style="grid-column:1/-1">Pallets no <b>térreo</b> que vão ficar <b>${esc(l.cls)}</b>, mais perto primeiro:</div><div class="sug">${sg.map(c=>`<button data-sg="${esc(c.e)}"><b>${esc(c.e)}</b>${esc(c.par.id)} · ${c.s==="concluida"?"já arrumado":c.s==="andamento"?"em andamento":"pendente"}</button>`).join("")}</div>`:`<div class="sm mu" style="grid-column:1/-1">Nenhum pallet no térreo que vá ficar ${esc(l.cls)} no plano.</div>`})()}
+    box.innerHTML=`<div class="difbox"><input class="in" id="oe${i}" list="dlEnds" autocomplete="off" placeholder="Bipe ou digite o endereço (ex.: G1-01-25-04-03)" style="grid-column:1/-1"><div class="aviso mu" id="oa${i}">Digite o endereço para conferir a classificação do pallet.</div><input class="in" id="oq${i}" type="text" inputmode="decimal" value="${fmtQ(rest)}" placeholder="Quantidade"><div class="sm mu" style="align-self:center">de ${fmtQ(rest)} ${esc(l.um)} ${dd.length?"restantes":"na linha"}</div><button class="btn la" id="os${i}" style="grid-column:1/-1">Registrar no outro endereço</button>${(()=>{const sg=sugestoes(l,6);return sg.length?`<div class="sm mu" style="grid-column:1/-1">Pallets no <b>térreo</b> que vão ficar <b>${esc(l.cls)}</b>, mais perto primeiro:</div><div class="sug">${sg.map(c=>`<button data-sg="${esc(c.e)}"><b>${esc(c.e)}</b>${esc(c.par.id)} · ${c.s==="concluida"?"já arrumado":c.s==="andamento"?"em andamento":"pendente"}</button>`).join("")}</div>`:`<div class="sm mu" style="grid-column:1/-1">Nenhum pallet no térreo que vá ficar ${esc(l.cls)} no plano.</div>`})()}
     <button class="cadlink" id="og${i}" style="grid-column:1/-1;text-align:left">🔍 procurar endereço no 3D</button></div>`;
-    box.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{$("#oe"+i).value=b.dataset.sg;$("#oq"+i).select()});
+    const normE=v=>v.trim().toUpperCase().replace(/\s+/g,"");
+    const mostra=()=>{const e=normE($("#oe"+i).value),el=$("#oa"+i);if(!e){el.className="aviso mu";el.innerHTML="Digite o endereço para conferir a classificação do pallet.";return null}
+      if(e===l.e){el.className="aviso no";el.innerHTML="⚠ É o próprio endereço de origem.";return null}
+      const a=auditaDestino(l,e);el.className="aviso "+a.nivel;el.innerHTML=(a.nivel==="no"?"⚠ ":a.nivel==="ok"?"✓ ":"")+a.txt.join(" ");return a};
+    box.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{$("#oe"+i).value=b.dataset.sg;mostra();$("#oq"+i).select()});
+    $("#oe"+i).addEventListener("input",mostra);$("#oe"+i).addEventListener("change",mostra);
     if(!$("#dlEnds")){const dl=document.createElement("datalist");dl.id="dlEnds";dl.innerHTML=Object.keys(LIN_E).sort().map(e=>`<option value="${esc(e)}">`).join("");document.body.appendChild(dl)}
     $("#og"+i).onclick=()=>{toast("Ache o endereço no 3D e volte em “Tarefa atual”");ir("gemeo")};
     $("#oe"+i).focus();$("#oe"+i).onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("#oq"+i).select()}};
     $("#os"+i).onclick=()=>{const e=$("#oe"+i).value.trim().toUpperCase().replace(/\s+/g,""),q=num($("#oq"+i).value);
       if(!e)return $("#oe"+i).focus();if(e===l.e)return toast("É o próprio endereço de origem");
       if(q==null||q<=0)return toast("Quantidade inválida");if(q>rest+1e-9)return toast(`Máximo ${fmtQ(rest)} ${l.um}`);
-      const grava=()=>{const nd=[...dd,{e,q,u:S.user,t:agora()}],falta=+(rest-q).toFixed(6);
-        S.linhas[i]={st:falta>0?"parc":"mov",dest:nd,u:S.user,t:agora()};ev("movido_outro_endereco",{par:p.id,linha:i,mat:l.mat,q,de:l.e,para:e,planejado:l.para||l.e});
+      const au=auditaDestino(l,e),aviso=au.nivel==="no"?au.txt.join(" ").replace(/<[^>]+>/g,""):"";
+      const grava=()=>{const reg={e,q,u:S.user,t:agora()};if(aviso)reg.aviso=aviso;const nd=[...dd,reg],falta=+(rest-q).toFixed(6);
+        S.linhas[i]={st:falta>0?"parc":"mov",dest:nd,u:S.user,t:agora()};ev("movido_outro_endereco",{par:p.id,linha:i,mat:l.mat,cls:l.cls,q,de:l.e,para:e,planejado:l.para||l.e,aviso});
         toast(`${fmtQ(q)} ${l.um} → ${e}${falta>0?` · faltam ${fmtQ(falta)}`:""}`);rota()};
-      /^G\d+-\d{2}-\d{2}-\d{2}-\d{2}$/.test(e)?grava():confirma(`"${e}" não segue o padrão G1-01-25-01-02. Usar assim mesmo?`,grava)}
+      const confAviso=()=>aviso?confirma(`Atenção: ${aviso} Registrar mesmo assim?`,grava):grava();
+      /^G\d+-\d{2}-\d{2}-\d{2}-\d{2}$/.test(e)?confAviso():confirma(`"${e}" não segue o padrão G1-01-25-01-02. Usar assim mesmo?`,confAviso)}
     return}
   if(ac==="dif"){const box=$("#db"+i);box.innerHTML=`<div class="difbox"><div class="sm mu" style="grid-column:1/-1">Só para diferença clara, vista de relance (ex.: sistema diz 4 e tem 1). Não é preciso contar.</div><input class="in" id="dq${i}" type="number" inputmode="decimal" step="any" min="0" placeholder="Qtd que tem (sistema ${fmtQ(l.q)})"><select class="in" id="dm${i}"><option>Quantidade diferente</option><option>Material não encontrado</option><option>Material errado no pallet</option><option>Material a mais (sobra)</option></select><button class="btn" id="ds${i}" style="grid-column:1/-1;background:var(--vm)">Relatar divergência</button></div>`;
     $("#dm"+i).onchange=e=>{if(e.target.value==="Material não encontrado")$("#dq"+i).value=0};$("#dq"+i).focus();
@@ -337,7 +380,10 @@ function bipar(p,cod){cod=(cod||"").trim().toUpperCase();if(!cod)return;const ls
   const n=s=>String(s||"").toUpperCase().replace(/^LOTE\s*/,"");
   const hit=ls.filter(l=>[l.unif,l.qr,l.mat].some(x=>x&&(String(x).toUpperCase()===cod||n(x)===n(cod))));
   if(!hit.length){toast("Código não está nestes pallets");ev("bipe_nao_encontrado",{par:p.id,cod});return}
-  const l=hit.find(x=>!stLinha(x.i))||hit[0];
+  const porEtiq=hit.filter(l=>[l.unif,l.qr].some(x=>x&&(String(x).toUpperCase()===cod||n(x)===n(cod))));
+  if(!porEtiq.length&&new Set(hit.map(x=>x.cls)).size>1){toast(`${hit[0].mat} tem 2 classificações aqui: bipe a etiqueta (unificada ou QR)`);ev("bipe_ambiguo",{par:p.id,cod});
+    setTimeout(()=>hit.forEach(x=>{const el=$("#ln"+x.i);if(el){el.classList.add("hl");setTimeout(()=>el.classList.remove("hl"),2200)}}),60);return}
+  const l=(porEtiq.length?porEtiq:hit).find(x=>!stLinha(x.i))||(porEtiq.length?porEtiq:hit)[0];
   if((S.linhas[l.i]||{}).st==="parc"){toast(`${l.mat}: linha parcial, finalize pelos botões`);return}
   if(!stLinha(l.i)){S.linhas[l.i]={st:l.par?"mov":"ok",u:S.user,t:agora(),bip:1};ev(l.par?"movido":"feito",{par:p.id,linha:l.i,mat:l.mat,q:l.q,de:l.e,para:l.para||l.e,bipe:cod});toast(`${l.mat} · ${l.par?"movido para "+l.para:"feito"}`);rota()}
   else toast(`${l.mat} já registrado`);
@@ -424,8 +470,8 @@ function telaGestao(){
   const linhaPar=i=>D.pares.find(p=>p.a===D.linhas[i].e||p.b===D.linhas[i].e);
   const rDif=difs.map(([i,s])=>{const l=D.linhas[i];return{Par:(linhaPar(i)||{}).id||"",Endereço:l.e,Material:l.mat,Texto:l.txt,"Qtd sistema":l.q,"Qtd contada":s.cont,"Diferença":+(s.cont-l.q).toFixed(3),UM:l.um,Depósito:l.dep,Classificação:l.cls,Unificada:l.unif,QrCode:l.qr,Motivo:s.mot,Operador:s.u,Data:hhmm(s.t)}});
   const rMov=L.filter(([,s])=>s.st==="mov"||s.st==="parc").flatMap(([i,s])=>{const l=D.linhas[i],par=(linhaPar(i)||{}).id||l.par||"";
-    const base=(para,q,u,t)=>({Par:par,Material:l.mat,Texto:l.txt,Quantidade:q,UM:l.um,De:l.e,Para:para,"Planejado (DE-PARA)":l.para||"(ficava no pallet)","Fora do plano":para!==(l.para||l.e)?"Sim":"Não",Unificada:l.unif,QrCode:l.qr,Operador:u,Data:hhmm(t)});
-    return s.dest&&s.dest.length?s.dest.filter(d=>!d.fica).map(d=>base(d.e,d.q,d.u,d.t)):[base(l.para,l.q,s.u,s.t)]});
+    const base=(para,q,u,t,av)=>({Par:par,Material:l.mat,Texto:l.txt,Quantidade:q,UM:l.um,De:l.e,Para:para,"Planejado (DE-PARA)":l.para||"(ficava no pallet)","Fora do plano":para!==(l.para||l.e)?"Sim":"Não",Classificação:l.cls,"Alerta de classificação":av||"",Unificada:l.unif,QrCode:l.qr,Operador:u,Data:hhmm(t)});
+    return s.dest&&s.dest.length?s.dest.filter(d=>!d.fica).map(d=>base(d.e,d.q,d.u,d.t,d.aviso)):[base(l.para,l.q,s.u,s.t,"")]});
   const rMant=L.filter(([,s])=>s.st==="mant").map(([i,s])=>{const l=D.linhas[i];return{Par:(linhaPar(i)||{}).id||l.par||"",Material:l.mat,Texto:l.txt,Quantidade:l.q,UM:l.um,"Endereço (fica)":l.e,"Planejado (DE-PARA)":l.para,Classificação:l.cls,Unificada:l.unif,QrCode:l.qr,Operador:s.u,Data:hhmm(s.t)}});
   const rTar=T.map(([id,t])=>{const p=PAR[id];return{Par:id,Onda:p.onda,Tipo:p.tipo,"Pallet A":p.a,"Pallet B":p.b,"Linhas":linhasDoPar(p).length,"A mover":p.mv,Status:t.status,Operador:t.op,Início:hhmm(t.inicio),Fim:hhmm(t.fim),Minutos:minutos(t.inicio,t.fim)}}).sort((a,b)=>PAR[a.Par].o-PAR[b.Par].o);
   const ops={};conc.forEach(([id,t])=>{const o=ops[t.op]=ops[t.op]||{Operador:t.op,Tarefas:0,Minutos:0,Linhas:0};o.Tarefas++;o.Minutos+=minutos(t.inicio,t.fim)||0;o.Linhas+=linhasDoPar(PAR[id]).filter(l=>stLinha(l.i)).length});
