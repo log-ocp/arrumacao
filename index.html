@@ -249,7 +249,12 @@ const nomeRua=r=>{const [g,n]=r.split("-");return `${g} · Rua ${n}`};
 /* mesmo material com mais de uma classificação no mesmo endereço */
 function duplicados(e){const m={};(LIN_E[e]||[]).forEach(l=>{(m[l.mat]=m[l.mat]||new Set()).add(l.cls)});const r={};Object.entries(m).forEach(([k,s])=>{if(s.size>1)r[k]=[...s]});return r}
 /* o que tem no pallet de destino: plano + o que já foi colocado lá pelo app */
-function composicao(e){const c=new Set((LIN_E[e]||[]).map(l=>l.cls));
+/* linha do plano que já saiu inteira do pallet (movida e nada ficou neste endereço) */
+function saiuDoPallet(l){const s=S.linhas[l.i];if(!s||(s.st!=="mov"&&s.st!=="parc"))return false;
+  const dd=s.dest||[];if(!dd.length)return s.st==="mov"&&!!l.par&&l.para!==l.e;
+  if(dd.some(d=>d.fica||d.e===l.e))return false;
+  return s.st==="mov"}
+function composicao(e){const c=new Set((LIN_E[e]||[]).filter(l=>!saiuDoPallet(l)).map(l=>l.cls));
   Object.entries(S.linhas).forEach(([i,s])=>(s.dest||[]).forEach(d=>{if(d.e===e&&!d.fica&&D.linhas[i])c.add(D.linhas[i].cls)}));return [...c].filter(Boolean)}
 function auditaDestino(l,e){const av=[],comp=composicao(e),fin=palletsFinais().find(x=>x.e===e);
   if(!comp.length&&!fin)return {nivel:"mu",txt:["Endereço sem informação no plano: não dá para conferir a classificação. Confira a etiqueta do pallet."]};
