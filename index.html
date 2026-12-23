@@ -470,6 +470,26 @@ function telaCadMat(mat){const m=MAT[mat];if(!m){toast("Material não encontrado
   $("#cVolta").onclick=()=>ir(volta);
   if(!S.cad[mat])$("#cPeso").focus()}
 
+
+/* ===================== Excel do plano: feito e faltando ===================== */
+async function excelPlano(anterior){toast("Montando o Excel…");
+  try{const sfx=anterior?"_2026_11_30":"";
+    const [pares,linhas,tars,regs,cfg]=await Promise.all([todos("plano_pares"+sfx,"o"),todos("plano_linhas"+sfx,"i"),todos("tarefas","par_id"),todos("linhas_reg","i"),sb.from("config").select("*").eq("chave",anterior?"base_2026_11_30":"base").maybeSingle()]);
+    const base=(cfg.data&&cfg.data.valor)||"";const TT={},RG={};tars.forEach(r=>TT[r.par_id]=r);regs.forEach(r=>RG[r.i]=r);
+    const ST={mov:"Movido",ok:"Feito",dif:"Divergência relatada",mant:"Mantido no endereço",parc:"Parcial"},SIT={concluida:"Concluída",andamento:"Em andamento"};
+    const mv=linhas.filter(l=>l.par),porPar={};mv.forEach(l=>(porPar[l.par]=porPar[l.par]||[]).push(l));
+    const feito=l=>{const r=RG[l.i];return r&&r.st&&r.st!=="parc"};
+    const rT=pares.map(p=>{const t=TT[p.id]||{},ls=porPar[p.id]||[],f=ls.filter(feito).length;return{Ordem:p.o,Tarefa:p.id,Onda:p.onda,Tipo:p.tipo,"Pallet A":p.a,"Fica em A":p.fa,"Pallet B":p.b||"","Fica em B":p.fb||"",Distância:p.onde||"","Linhas a mover":ls.length,"Linhas registradas":f,"Linhas faltando":ls.length-f,Situação:SIT[t.status]||"Pendente",Operador:t.op||"",Início:hhmm(t.inicio),Fim:hhmm(t.fim),Minutos:minutos(t.inicio,t.fim)??"",Observação:p.obs||""}});
+    const ordem=Object.fromEntries(pares.map(p=>[p.id,p.o]));
+    const rL=mv.slice().sort((a,b)=>(ordem[a.par]||0)-(ordem[b.par]||0)||String(a.e).localeCompare(b.e)).map(l=>{const r=RG[l.i]||{},dd=r.dest||[];
+      return{Tarefa:l.par,Material:l.mat,Texto:l.txt||"",Quantidade:+l.q,UM:l.um||"",Setor:l.cls||"",Lote:l.qr||"",De:l.e,"Para (planejado)":l.para||"",Situação:ST[r.st]||"Pendente",
+        "Para (feito)":dd.length?dd.filter(d=>!d.fica).map(d=>`${d.e} (${fmtQ(d.q)})`).join(" + "):(r.st==="mov"?l.para:""),Operador:r.u||"",Data:hhmm(r.t)}});
+    const rD=linhas.filter(l=>(RG[l.i]||{}).st==="dif").map(l=>{const r=RG[l.i];return{Tarefa:l.par||"",Endereço:l.e,Material:l.mat,Texto:l.txt||"","Qtd sistema":+l.q,"Qtd vista":+r.cont,Diferença:+(r.cont-l.q).toFixed(3),Motivo:r.mot||"",Observação:r.obs||"",Operador:r.u||"",Data:hhmm(r.t)}});
+    const n=s=>rT.filter(x=>x.Situação===s).length;
+    const rR=[["Tarefas no plano",rT.length],["Concluídas",n("Concluída")],["Em andamento",n("Em andamento")],["Pendentes",n("Pendente")],["Linhas a mover",rL.length],["Linhas registradas",rL.filter(x=>x.Situação!=="Pendente").length],["Linhas faltando",rL.filter(x=>x.Situação==="Pendente").length],["Divergências relatadas",rD.length]].map(([k,v])=>({["Plano: "+base]:k,Quantidade:v}));
+    baixarExcel(anterior?"Plano_30-11_feito_e_faltando":"Plano_atual_feito_e_faltando",[["Resumo",rR],["Tarefas",rT],["Linhas a mover",rL],["Divergências",rD]])}
+  catch(e){console.warn(e);toast("Não consegui montar o Excel: "+(e.message||e))}}
+
 /* ===================== Gestão ===================== */
 let abaG="dif";
 function telaGestao(){
@@ -495,7 +515,7 @@ function telaGestao(){
    <div class="kpi"><span>Divergências relatadas</span><b style="color:${difs.length?"var(--vm)":"var(--az)"}">${difs.length}</b></div>
    <div class="kpi"><span>Tempo médio por tarefa</span><b>${tempos.length?(tempos.reduce((a,b)=>a+b,0)/tempos.length).toFixed(1):"–"}</b><div class="sm mu">minutos</div></div>
    <div class="kpi"><span>Linhas por hora</span><b>${horas?(linhasConc/horas).toFixed(1):"–"}</b></div></div>
-  <div class="card"><b>Arquivos para a operação</b><div class="mu sm" style="margin:2px 0 10px">Excel com tudo o que a equipe registrou</div><div class="row"><button class="btn grow" id="xlDif" style="background:var(--vm)">⬇ Excel · Divergências de saldo (${rDif.length})</button><button class="btn grow" id="xlMov">⬇ Excel · Mudanças de endereço (${rMov.length})</button><button class="btn sec grow" id="xlCadG">⬇ Excel · Cadastro de materiais (${Object.keys(S.cad).length})</button></div></div>
+  <div class="card"><b>Arquivos para a operação</b><div class="mu sm" style="margin:2px 0 10px">Excel com tudo o que a equipe registrou</div><div class="row"><button class="btn grow" id="xlDif" style="background:var(--vm)">⬇ Excel · Divergências de saldo (${rDif.length})</button><button class="btn grow" id="xlMov">⬇ Excel · Mudanças de endereço (${rMov.length})</button><button class="btn grow" id="xlPlano" style="background:#1f9e6e">⬇ Excel · Plano atual: feito e faltando</button><button class="btn sec grow" id="xlPlanoAnt">⬇ Excel · Plano de 30/11: feito e faltando</button><button class="btn sec grow" id="xlCadG">⬇ Excel · Cadastro de materiais (${Object.keys(S.cad).length})</button></div></div>
   <div class="tabs">${Object.entries(tabs).map(([k,v])=>`<button class="tab ${abaG===k?"on":""}" data-g="${k}">${v[0]} (${v[1].length})</button>`).join("")}</div>
   <div class="card"><div class="row" style="margin-bottom:10px"><b class="grow">${tit}</b><button class="btn sec" id="btCopy" ${rows.length?"":"disabled"}>Copiar</button><button class="btn sec" id="btCsv" ${rows.length?"":"disabled"}>⬇ Excel desta tabela</button></div>
   <div class="tw">${rows.length?`<table class="t"><tr>${Object.keys(rows[0]).map(k=>`<th>${esc(k)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${Object.values(r).map(v=>`<td>${esc(typeof v==="number"?fmtQ(v):v)}</td>`).join("")}</tr>`).join("")}</table>`:'<div class="mu sm">Nada registrado ainda.</div>'}</div></div>
@@ -503,6 +523,7 @@ function telaGestao(){
   ${OP&&OP.papel==="admin"?`<div class="card"><b>Administração</b><div class="mu sm" style="margin:2px 0 10px">Carregar ou trocar o plano de arrumação (arquivo .json gerado na análise). Usuários e senhas: painel do Supabase.</div><label class="btn la" style="display:inline-flex;align-items:center">⬆ Carregar plano (.json)<input id="admPlano" type="file" accept=".json,application/json" hidden></label></div>`:""}`;
   document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{abaG=b.dataset.g;telaGestao()});
   $("#btCsv").onclick=()=>baixarExcel(arq,[[tit,rows]]);$("#xlDif").onclick=()=>baixarExcel("Divergencias_de_saldo",[["Divergências de saldo",rDif]]);$("#xlCadG").onclick=()=>baixarExcel("Cadastro_de_materiais",[["Cadastro de materiais",linhasCad()]]);$("#xlMov").onclick=()=>baixarExcel("Mudancas_de_endereco",[["Mudanças de endereço",rMov],["Mantidos no endereço",rMant]]);
+  $("#xlPlano").onclick=()=>excelPlano(false);$("#xlPlanoAnt").onclick=()=>excelPlano(true);
   $("#btEv").onclick=()=>baixarExcel("Eventos",[["Eventos",S.eventos.map(e=>({"Data":hhmm(e.t),"Operador":e.u,"Tipo":e.tipo,...(e.dados||{})}))]]);
   $("#btSenha").onclick=()=>{ATUAL="senha";telaSenha("trocar")};
   $("#btAtu").onclick=async()=>{toast("Atualizando…");await sincronizar();await carregarTudo();telaGestao();toast("Atualizado")};
